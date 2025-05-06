@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import './index'; // Optional: create this CSS file for styling
+import '../styles.css';
 
 const VRPSimulation = () => {
   const [startPoint, setStartPoint] = useState('');
@@ -8,18 +8,12 @@ const VRPSimulation = () => {
   const [optimizeFor, setOptimizeFor] = useState('shortest path');
 
   const handleStartSimulation = () => {
-    // Replace with your backend API call
-    console.log({
-      startPoint,
-      finishPoint,
-      capacity,
-      optimizeFor
-    });
+    console.log({ startPoint, finishPoint, capacity, optimizeFor });
     alert('Simulation started!');
   };
 
   return (
-    <div className="vrp-container">
+    <div className="page-container">
       <header className="navbar">
         <h1 className="logo">LogiSim</h1>
         <nav>
@@ -31,43 +25,27 @@ const VRPSimulation = () => {
         </nav>
       </header>
 
-      <h2 className="page-title">YOU ARE IN SIMULATION ENVIRONMENT</h2>
-
-      <div className="simulation-section">
+      <main className="main-content">
         <div className="form-section">
+          <h2>Simulation Environment</h2>
           <label>
             Enter Start Point:
-            <input
-              type="text"
-              value={startPoint}
-              onChange={(e) => setStartPoint(e.target.value)}
-            />
+            <input type="text" value={startPoint} onChange={(e) => setStartPoint(e.target.value)} />
           </label>
 
           <label>
             Enter Finish Point:
-            <input
-              type="text"
-              value={finishPoint}
-              onChange={(e) => setFinishPoint(e.target.value)}
-            />
+            <input type="text" value={finishPoint} onChange={(e) => setFinishPoint(e.target.value)} />
           </label>
 
           <label>
             Max Vehicle Capacity:
-            <input
-              type="number"
-              value={capacity}
-              onChange={(e) => setCapacity(e.target.value)}
-            />
+            <input type="number" value={capacity} onChange={(e) => setCapacity(e.target.value)} />
           </label>
 
           <label>
             Optimize for:
-            <select
-              value={optimizeFor}
-              onChange={(e) => setOptimizeFor(e.target.value)}
-            >
+            <select value={optimizeFor} onChange={(e) => setOptimizeFor(e.target.value)}>
               <option value="shortest path">Shortest Path</option>
               <option value="least time">Least Time</option>
               <option value="least cost">Least Cost</option>
@@ -78,10 +56,10 @@ const VRPSimulation = () => {
         </div>
 
         <div className="map-section">
-          <h3>VISUAL MAP</h3>
+          <h3>Visual Map</h3>
           <div className="map-placeholder">Map will appear here</div>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

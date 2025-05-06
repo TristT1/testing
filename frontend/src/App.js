@@ -1,4 +1,4 @@
-import VRPSimulation from './VRPSimulation';
+import VRPSimulation from './components/VRPSimulation'
 
 function App() {
   return (
