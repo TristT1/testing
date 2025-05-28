@@ -1,0 +1,276 @@
+.compare-mode-container {
+  padding: 15px 0;
+}
+
+.comparison-panel {
+  margin-top: 15px;
+  background-color: #f9f9f9;
+  border-radius: 4px;
+  border: 1px solid #eee;
+  padding: 15px;
+}
+
+.comparison-panel h4 {
+  margin-top: 0;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+  color: #333;
+}
+
+.empty-paths-message {
+  background-color: #f8f9fa;
+  border: 1px dashed #dee2e6;
+  border-radius: 4px;
+  padding: 15px;
+  text-align: center;
+  color: #6c757d;
+  margin: 10px 0;
+}
+
+.paths-comparison {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.path-info-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.path-info {
+  background-color: white;
+  border-radius: 4px;
+  border: 1px solid #e0e0e0;
+  padding: 15px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.path-info h5 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eee;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.path-info.auto h5 {
+  color: #2196F3;
+}
+
+.path-info.custom h5 {
+  color: #FF5722;
+}
+
+.path-info.empty {
+  background-color: #f8f9fa;
+  border: 1px dashed #dee2e6;
+}
+
+.empty-message {
+  color: #6c757d;
+  font-style: italic;
+  text-align: center;
+}
+
+.distance-value {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 10px 0;
+}
+
+.path-info.auto .distance-value {
+  color: #2196F3;
+}
+
+.path-info.custom .distance-value {
+  color: #FF5722;
+}
+
+.path-sequence {
+  margin-top: 10px;
+}
+
+.path-sequence p {
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.path-sequence-value {
+  background-color: #f5f5f5;
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: auto;
+  max-width: 100%;
+}
+
+.comparison-results {
+  background-color: #f0f7ff;
+  border-radius: 4px;
+  border: 1px solid #cfe3ff;
+  padding: 15px;
+  margin-top: 10px;
+}
+
+.comparison-results h5 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #0d6efd;
+  font-weight: 600;
+}
+
+.diff-value {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.diff-value .better {
+  color: #28a745;
+}
+
+.diff-value .worse {
+  color: #dc3545;
+}
+
+.diff-conclusion {
+  font-weight: 500;
+  margin-bottom: 15px;
+}
+
+/* Point count difference hint styles */
+.point-count-diff {
+  background-color: #fff3cd;
+  border: 1px solid #ffeeba;
+  border-radius: 4px;
+  padding: 10px;
+  margin: 10px 0;
+  font-size: 14px;
+  color: #856404;
+}
+
+.tips-container {
+  background-color: #ffffff;
+  border-radius: 4px;
+  padding: 10px 15px;
+  margin-top: 10px;
+}
+
+.tips-container h6 {
+  margin-top: 0;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #555;
+}
+
+.tips-container ul {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 20px;
+}
+
+.tips-container li {
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+.tips-container li:last-child {
+  margin-bottom: 0;
+}
+
+/* New - Detailed comparison button */
+.toggle-details-btn {
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: #495057;
+  width: 100%;
+  margin: 10px 0;
+  transition: all 0.2s ease;
+}
+
+.toggle-details-btn:hover {
+  background-color: #e9ecef;
+  border-color: #ced4da;
+}
+
+/* New - Path segment comparison table */
+.segments-comparison {
+  margin-top: 15px;
+  margin-bottom: 15px;
+  background-color: #ffffff;
+  border-radius: 4px;
+  border: 1px solid #e9ecef;
+  padding: 15px;
+  overflow-x: auto;
+}
+
+.segments-comparison h6 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: #495057;
+}
+
+.segments-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.segments-table th,
+.segments-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.segments-table th {
+  background-color: #f8f9fa;
+  font-weight: 600;
+  color: #495057;
+}
+
+.segments-table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+.segments-table tfoot {
+  font-weight: 600;
+  background-color: #f0f7ff;
+}
+
+.segments-table .better {
+  color: #28a745;
+}
+
+.segments-table .worse {
+  color: #dc3545;
+}
+
+.segments-table .unavailable {
+  color: #adb5bd;
+  font-style: italic;
+}
+
+/* Media query removed to keep paths stacked vertically */
+/* 
+@media (min-width: 768px) {
+  .path-info-container {
+    flex-direction: row;
+  }
+  
+  .path-info {
+    flex: 1;
+  }
+}
+*/ 
