@@ -1,0 +1,67 @@
+
+# === Node / React ===
+node_modules/
+.env
+.env.local
+.env.development.local
+.env.production.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# === React build output ===
+build/
+dist/
+
+# === Mapbox token file (if used) ===
+*.mapbox_token
+.mapbox/
+
+# === Firebase config (if separate file) ===
+firebase-config.js
+
+# === VS Code ===
+.vscode/
+*.code-workspace
+
+# === OS system files ===
+.DS_Store
+Thumbs.db
+
+# === Python / FastAPI ===
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.log
+*.sqlite3
+*.db
+.venv/
+venv/
+env/
+instance/
+.env.*
+
+# === Python cache and test files ===
+.cache/
+.pytest_cache/
+.mypy_cache/
+coverage/
+htmlcov/
+
+# === PyInstaller output ===
+build/
+dist/
+*.spec
+
+# === Jupyter Notebook checkpoints ===
+.ipynb_checkpoints/
+
+# === JetBrains IDEs (optional) ===
+.idea/
+
+# === Firebase Emulator ===
+firebase-debug.log
+.firebaserc
+.firebase/
