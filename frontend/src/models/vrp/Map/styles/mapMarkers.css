@@ -1,0 +1,80 @@
+/* Map marker point styles */
+.custom-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background-color: #e61a1a;
+  border: 2px solid white;
+  border-radius: 50%;
+  color: white;
+  font-weight: bold;
+  font-size: 12px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.2s;
+}
+
+.custom-marker span {
+  display: block;
+  text-align: center;
+  line-height: 1;
+  width: 100%;
+}
+
+.start-marker {
+  background-color: #2196F3;
+  width: 34px;
+  height: 34px;
+  z-index: 6;
+  font-size: 14px;
+  border: 3px solid white;
+}
+
+.custom-marker:hover {
+  transform: scale(1.2);
+  z-index: 2;
+}
+
+.marker-label {
+  font-size: 12px;
+  text-align: center;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+/* Mapbox popup custom styles */
+.mapboxgl-popup {
+  max-width: 200px;
+  z-index: 10;
+}
+
+.mapboxgl-popup-content {
+  padding: 10px;
+  font-size: 12px;
+}
+
+.mapboxgl-popup-content strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #333;
+  font-size: 16px;
+}
+
+.mapboxgl-popup-close-button {
+  font-size: 16px;
+  color: #777;
+}
+
+/* Leaflet popup custom styles */
+.leaflet-popup-content {
+  margin: 10px;
+  font-size: 13px;
+}
+
+.leaflet-popup-content strong {
+  display: block;
+  margin-bottom: 5px;
+} 

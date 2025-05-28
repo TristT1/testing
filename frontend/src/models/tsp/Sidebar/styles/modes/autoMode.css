@@ -1,0 +1,544 @@
+.auto-mode-container {
+  padding-bottom: 20px;
+}
+
+.auto-path-solver {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #f9f9f9;
+  border-radius: 4px;
+  border: 1px solid #eee;
+}
+
+.auto-path-solver h4 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #333;
+  font-size: 16px;
+}
+
+/* Path Details Button Styles */
+.path-details-button {
+  margin-top: 10px;
+  background-color: #2196F3;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  width: 100%;
+}
+
+.path-details-button:hover {
+  background-color: #0d8aee;
+}
+
+/* Path Details Section Styles */
+.path-details-section {
+  margin-top: 20px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  padding: 15px;
+  border: 1px solid #e0e0e0;
+}
+
+.path-details-section h5 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #333;
+  font-size: 16px;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 8px;
+}
+
+/* Algorithm Step Visualizer Styles */
+.algorithm-step-visualizer {
+  margin-top: 10px;
+}
+
+.step-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  background-color: #e9ecef;
+  padding: 10px;
+  border-radius: 4px;
+}
+
+.step-counter {
+  font-size: 14px;
+  font-weight: 500;
+  color: #495057;
+}
+
+.step-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.step-button {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.step-button:hover:not(:disabled) {
+  background-color: #5a6268;
+}
+
+.step-button:disabled {
+  background-color: #adb5bd;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.step-button.prev {
+  background-color: #6c757d;
+}
+
+.step-button.next {
+  background-color: #007bff;
+}
+
+.step-button.next:hover:not(:disabled) {
+  background-color: #0069d9;
+}
+
+.step-content {
+  margin-top: 10px;
+}
+
+.step-description {
+  background-color: #e3f2fd;
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+}
+
+.step-description h6 {
+  margin-top: 0;
+  margin-bottom: 8px;
+  color: #0d47a1;
+  font-size: 14px;
+}
+
+.step-description p {
+  margin: 0;
+  color: #333;
+  line-height: 1.5;
+}
+
+.step-details {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Distances List Styles */
+.step-distances-list {
+  background-color: #fff;
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid #e0e0e0;
+}
+
+.step-distances-list h6 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #333;
+  font-size: 14px;
+}
+
+.distances-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 10px;
+}
+
+.distances-table th,
+.distances-table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.distances-table th {
+  background-color: #f2f2f2;
+  font-weight: 500;
+  color: #333;
+}
+
+.distances-table tr:last-child td {
+  border-bottom: none;
+}
+
+.distances-table tr.next-point {
+  background-color: #d4edda;
+}
+
+.distances-table tr.visited {
+  background-color: #f8f9fa;
+  color: #6c757d;
+}
+
+.next-label, .visited-label, .unvisited-label {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+.next-label {
+  background-color: #28a745;
+  color: white;
+}
+
+.visited-label {
+  background-color: #6c757d;
+  color: white;
+}
+
+.unvisited-label {
+  background-color: #f8f9fa;
+  color: #495057;
+  border: 1px solid #dee2e6;
+}
+
+.step-path-status {
+  background-color: #fff;
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid #e0e0e0;
+}
+
+.step-path-status h6 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #333;
+  font-size: 14px;
+}
+
+.current-path-sequence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  background-color: #f8f9fa;
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.current-path-sequence .path-point {
+  padding: 3px 6px;
+  border-radius: 3px;
+  color: #333;
+}
+
+.current-path-sequence .path-point.current {
+  background-color: #d4edda;
+  color: #155724;
+  font-weight: bold;
+}
+
+.current-path-sequence .path-arrow {
+  margin: 0 5px;
+  color: #6c757d;
+}
+
+.total-distance-so-far {
+  margin: 10px 0 0 0;
+  font-size: 14px;
+  color: #333;
+}
+
+/* Algorithm selector styles */
+.algorithm-selector {
+  margin-top: 15px;
+  text-align: center;
+  width: 100%;
+  max-width: 200px;
+}
+
+.algorithm-selector label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: #555;
+  text-align: left;
+}
+
+.algorithm-select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  background-color: #f8f8f8;
+  cursor: pointer;
+}
+
+.algorithm-select:disabled {
+  background-color: #e9e9e9;
+  cursor: not-allowed;
+}
+
+/* Algorithm details panel styles */
+.algorithm-details {
+  margin-top: 10px;
+  background-color: #e3f2fd;
+  border-radius: 4px;
+  padding: 15px;
+  border-left: 4px solid #2196F3;
+}
+
+.algorithm-details h5 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #0d47a1;
+}
+
+.algorithm-description {
+  font-style: italic;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.algorithm-principle {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.algorithm-principle h6 {
+  margin-bottom: 5px;
+  color: #0d47a1;
+}
+
+/* Algorithm complexity and category styles */
+.algorithm-complexity,
+.algorithm-category {
+  font-size: 14px;
+  color: #555;
+  margin-top: 8px;
+}
+
+.algorithm-complexity h6,
+.algorithm-category h6 {
+  margin-bottom: 5px;
+  color: #0d47a1;
+  font-weight: 600;
+}
+
+.algorithm-complexity p,
+.algorithm-category p {
+  margin: 0;
+  padding-left: 5px;
+  font-family: monospace;
+  background-color: rgba(255, 255, 255, 0.5);
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+/* Solve button styles */
+.solver-actions {
+  margin: 15px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.solve-button {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 20px;
+  font-weight: bold;
+  cursor: pointer;
+  width: 100%;
+  max-width: 200px;
+  transition: background-color 0.3s;
+}
+
+.solve-button:hover {
+  background-color: #45a049;
+}
+
+.solve-button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+/* Start point hint styles */
+.start-point-hint {
+  margin-top: 10px;
+  color: #f57c00;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Solve error styles */
+.solve-error {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #ffebee;
+  border-radius: 4px;
+  border-left: 4px solid #f44336;
+  color: #d32f2f;
+}
+
+/* Solve result styles */
+.solve-result {
+  margin-bottom: 20px;
+  background-color: #e8f5e9;
+  border-radius: 4px;
+  padding: 15px;
+  border-left: 4px solid #4caf50;
+}
+
+.solve-result h5 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #2e7d32;
+}
+
+.result-details p {
+  margin: 5px 0;
+  color: #333;
+}
+
+.result-details strong {
+  font-weight: 600;
+}
+
+/* Path sequence styles */
+.path-sequence {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #fff;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.path-point {
+  margin: 2px 0;
+  display: flex;
+  align-items: center;
+}
+
+.path-name {
+  color: #333;
+  padding: 2px 0;
+}
+
+.path-arrow {
+  margin: 0 8px;
+  color: #757575;
+  font-weight: bold;
+} 
+
+/* Help tooltip styles */
+.mode-help-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.mode-help-content {
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.mode-help-content h4 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #333;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+}
+
+.close-button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: #666;
+}
+
+.close-button:hover {
+  color: #333;
+}
+
+.help-text {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.5;
+}
+
+.help-text p {
+  margin-bottom: 10px;
+}
+
+.help-text ul,
+.help-text ol {
+  margin-left: 20px;
+  margin-bottom: 10px;
+}
+
+.help-text li {
+  margin-bottom: 5px;
+}
+
+.mode-title-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mode-help-button {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: #f0f0f0;
+  border: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-weight: bold;
+  color: #555;
+  font-size: 14px;
+}
+
+.mode-help-button:hover {
+  background-color: #e0e0e0;
+} 
