@@ -1,4 +1,3 @@
-
 # === Node / React ===
 node_modules/
 .env
@@ -65,3 +64,6 @@ dist/
 firebase-debug.log
 .firebaserc
 .firebase/
+
+# === Batch Files ===
+*.bat
