@@ -26,6 +26,7 @@ from models.tsp.router import router as tsp_router
 from models.vrp.router import router as vrp_router
 from storage.router import router as path_router
 from models.lab.router import router as lab_router
+from models.tp.router import router as tp_router
 
 # Create FastAPI instance
 app = FastAPI(
@@ -50,6 +51,7 @@ app.include_router(tsp_router, prefix=settings.API_PREFIX)
 app.include_router(vrp_router, prefix=settings.API_PREFIX)
 app.include_router(path_router, prefix=settings.API_PREFIX)
 app.include_router(lab_router, prefix=settings.API_PREFIX)
+app.include_router(tp_router,  prefix=settings.API_PREFIX)
 
 # Add debug endpoints - only enabled in debug mode
 if settings.DEBUG and getattr(settings, "ENABLE_DEBUG_ENDPOINTS", False):
