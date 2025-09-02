@@ -1,0 +1,11 @@
+Number,Type,Quantity,Address,Latitude,Longitude
+1,Supply,200,500 Loring St,-37.833,144.915
+2,Supply,180,2 Whitehall St,-37.806,144.901
+3,Supply,220,200 Burnley St,-37.827,145
+4,Demand,50,100 Collins St,-37.815,144.966
+5,Demand,60,200 Bourke St,-37.8155,144.963
+6,Demand,40,300 Lonsdale St,-37.8115,144.962
+7,Demand,70,Flinders St,-37.8183,144.9669
+8,Demand,80,200 Swanston St,-37.8158,144.9663
+9,Demand,55,350 Queen St,-37.815,144.9605
+10,Demand,45,700 Spencer St,-37.8181,144.952

@@ -1,0 +1,65 @@
+/* TP Layout - Main Container */
+.tp-layout {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Navigation away state */
+.navigating-away {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100vh;
+  background-color: #f5f5f5;
+  color: #666;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* Main content area (map) */
+.tp-main {
+  flex: 1;
+  position: relative;
+  height: 100vh;
+  transition: width 0.2s ease;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Main content area with sidebar - default width, but can be overridden by inline style */
+.tp-main.with-sidebar {
+  width: calc(100% - 350px);
+}
+
+/* Full width main content area */
+.tp-main.full-width {
+  width: 100%;
+  left: 0;
+}
+
+/* Mobile responsive layout */
+@media (max-width: 768px) {
+  .tp-layout {
+    flex-direction: column;
+  }
+  
+  .tp-sidebar-container,
+  .tp-sidebar {
+    width: 100% !important;
+    height: auto;
+    max-height: 50vh;
+  }
+  
+  .tp-main.with-sidebar {
+    width: 100% !important;
+    height: 50vh;
+  }
+  
+  .tp-resize-handle {
+    display: none;
+  }
+} 

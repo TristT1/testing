@@ -1,0 +1,326 @@
+.shortest-path-page {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.navigation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 15px 0;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.nav-back-btn,
+.nav-home-btn {
+  padding: 10px 20px;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  background: white;
+  color: #495057;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-back-btn:hover,
+.nav-home-btn:hover {
+  border-color: #667eea;
+  background: #f8f9ff;
+  color: #667eea;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+}
+
+.nav-back-btn {
+  background: #f8f9fa;
+}
+
+.nav-home-btn {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+.nav-home-btn:hover {
+  background: #5a67d8;
+  color: white;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px;
+}
+
+.page-header h1 {
+  margin: 0 0 10px 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+.page-header p {
+  margin: 0;
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.backend-status {
+  margin-top: 15px;
+}
+
+.status-indicator {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+}
+
+.status-indicator.online {
+  background: rgba(72, 187, 120, 0.2);
+  color: #48bb78;
+}
+
+.status-indicator.offline {
+  background: rgba(245, 101, 101, 0.2);
+  color: #f56565;
+}
+
+.main-content {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 30px;
+  min-height: 600px;
+}
+
+.control-panel {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #e9ecef;
+}
+
+.control-panel h3 {
+  margin: 0 0 20px 0;
+  color: #495057;
+  font-size: 1.2rem;
+}
+
+.algorithm-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.algorithm-btn {
+  padding: 15px;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.algorithm-btn:hover {
+  border-color: #667eea;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+}
+
+.algorithm-btn.active {
+  border-color: #667eea;
+  background: #667eea;
+  color: white;
+}
+
+.algorithm-btn strong {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.algorithm-btn small {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.visualization-area {
+  background: white;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  padding: 20px;
+  min-height: 600px;
+}
+
+.graph-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 560px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 2px dashed #dee2e6;
+}
+
+.placeholder {
+  color: #6c757d;
+  font-size: 1.1rem;
+  text-align: center;
+  margin: 0;
+}
+
+.graph-controls {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #dee2e6;
+}
+
+.graph-controls h3 {
+  margin: 0 0 15px 0;
+  color: #495057;
+  font-size: 1.1rem;
+}
+
+.graph-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.graph-btn {
+  padding: 10px 15px;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.9rem;
+}
+
+.graph-btn:hover {
+  border-color: #667eea;
+  background: #f8f9ff;
+}
+
+.path-info {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #dee2e6;
+}
+
+.path-info h3 {
+  margin: 0 0 15px 0;
+  color: #495057;
+  font-size: 1.1rem;
+}
+
+.path-info p {
+  margin: 0 0 8px 0;
+  font-size: 0.9rem;
+  color: #6c757d;
+}
+
+.calculate-btn {
+  margin-top: 15px;
+  padding: 12px 20px;
+  background: #48bb78;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.calculate-btn:hover {
+  background: #38a169;
+  transform: translateY(-1px);
+}
+
+.calculate-btn:disabled {
+  background: #a0aec0;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.error-message {
+  margin-top: 15px;
+  padding: 10px;
+  background: #fed7d7;
+  border: 1px solid #feb2b2;
+  border-radius: 6px;
+  color: #c53030;
+  font-size: 0.9rem;
+}
+
+.result-info {
+  margin-top: 15px;
+  padding: 15px;
+  background: #f0fff4;
+  border: 1px solid #9ae6b4;
+  border-radius: 6px;
+}
+
+.result-info h4 {
+  margin: 0 0 10px 0;
+  color: #22543d;
+  font-size: 1rem;
+}
+
+.result-info p {
+  margin: 0 0 5px 0;
+  font-size: 0.9rem;
+  color: #2f855a;
+}
+
+.execution-controls {
+  margin-top: 15px;
+}
+
+.step-controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.step-controls .step-btn {
+  padding: 8px 12px;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: all 0.2s ease;
+  flex: 1;
+  min-width: 60px;
+}
+
+.step-controls .step-btn:hover:not(:disabled) {
+  border-color: #667eea;
+  background: #f8f9ff;
+}
+
+.step-controls .step-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+

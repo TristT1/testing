@@ -1,0 +1,304 @@
+/* Custom path container */
+.custom-mode-container {
+  padding-bottom: 20px;
+}
+
+/* Custom path builder */
+.custom-path-builder {
+  margin-top: 15px;
+  padding: 15px;
+  background-color: #f9f9f9;
+  border-radius: 4px;
+}
+
+.custom-path-builder h4 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.custom-path-builder p {
+  margin-bottom: 15px;
+  color: #666;
+}
+
+/* Path sequence */
+.custom-path-sequence {
+  margin: 15px 0;
+  padding: 15px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  border-left: 4px solid #2196F3;
+}
+
+.custom-path-sequence h5 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #333;
+  font-size: 16px;
+}
+
+/* Empty path message */
+.empty-path-message {
+  padding: 15px;
+  background-color: #e3f2fd;
+  border-radius: 4px;
+  color: #1976d2;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Path sequence list */
+.path-sequence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.path-sequence-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  background-color: white;
+  border-radius: 4px;
+  border: 1px solid #e0e0e0;
+}
+
+.path-point-name {
+  flex: 1;
+  font-size: 14px;
+  padding: 2px 0;
+}
+
+.path-point-remove {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #f44336;
+  font-size: 16px;
+  padding: 0 5px;
+}
+
+.path-point-remove:hover {
+  color: #d32f2f;
+}
+
+/* Available points list */
+.available-points {
+  margin: 15px 0;
+}
+
+.available-points h5 {
+  margin-bottom: 10px;
+  color: #333;
+  font-size: 16px;
+}
+
+.available-points-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.available-point-btn {
+  background-color: #e3f2fd;
+  border: 1px solid #bbdefb;
+  color: #1976d2;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+.available-point-btn:hover {
+  background-color: #bbdefb;
+}
+
+/* Path distance display */
+.path-distance {
+  margin: 20px 0 15px;
+  padding: 10px 15px;
+  background-color: #e8f5e9;
+  border-radius: 4px;
+  color: #2e7d32;
+  font-weight: bold;
+  text-align: center;
+  border-left: 4px solid #4CAF50;
+}
+
+/* Path action buttons */
+.custom-path-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+}
+
+.primary-button {
+  background-color: #2196F3;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 15px;
+  font-weight: bold;
+  cursor: pointer;
+  min-width: 120px;
+}
+
+.primary-button:hover {
+  background-color: #0b7dda;
+}
+
+.primary-button:disabled {
+  background-color: #bbdefb;
+  cursor: not-allowed;
+}
+
+/* Path completion message */
+.path-complete-message {
+  margin-top: 15px;
+  padding: 10px 15px;
+  background-color: #e8f5e9;
+  border-radius: 4px;
+  border-left: 4px solid #4CAF50;
+  color: #2e7d32;
+  font-size: 14px;
+}
+
+/* Loop path indicator */
+.loop-indicator {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+  background-color: #e3f2fd;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #0277bd;
+  font-weight: normal;
+}
+
+.loop-indicator-icon {
+  margin-right: 4px;
+  font-size: 14px;
+}
+
+/* Optional location point styles */
+.available-points {
+  margin-bottom: 20px;
+}
+
+.available-points-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.available-point-btn {
+  gap: 8px;
+  background-color: white;
+  border-radius: 4px;
+  border: 1px solid #e9ecef;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.available-point-btn:hover {
+  background-color: #e9ecef;
+  border-color: #ced4da;
+}
+
+/* Action button styles */
+.custom-path-actions {
+  display: flex;
+  margin-top: 20px;
+}
+
+.reset-btn {
+  color: white;
+  border: none;
+  background-color: #dc3545;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 10px 20px;
+  font-size: 14px;
+}
+
+.reset-btn:hover {
+  background-color: #c82333;
+}
+
+.reset-btn:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+/* Start point badge styles */
+.start-badge {
+  border: 1px solid #c3e6cb;
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 12px;
+  color: #28a745;
+  margin-left: 5px;
+}
+
+/* Map selection mode toggle button styles */
+.map-selection-toggle {
+  margin: 15px 0;
+  padding: 10px;
+  background-color: #f0f7ff;
+  border-radius: 4px;
+  border: 1px solid #cce5ff;
+}
+
+/* Enhanced visual feedback when map point selection mode is active */
+.map-selection-toggle.active {
+  background-color: #e1f5fe;
+  border: 2px solid #29b6f6;
+  box-shadow: 0 0 8px rgba(41, 182, 246, 0.3);
+}
+
+.map-selection-btn {
+  background-color: #e1f5fe;
+  color: #0288d1;
+  border: 1px solid #b3e5fc;
+  padding: 8px 15px;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+}
+
+.map-selection-btn:hover {
+  background-color: #b3e5fc;
+}
+
+.map-selection-btn.active {
+  background-color: #0288d1;
+  color: white;
+  border-color: #0277bd;
+}
+
+.map-selection-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #0288d1;
+  text-align: center;
+  font-style: italic;
+}
+
+.map-selection-toggle h5 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: #0288d1;
+}
+
+.selection-hint {
+  margin: 5px 0 10px;
+  font-size: 13px;
+  color: #666;
+} 

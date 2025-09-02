@@ -67,3 +67,16 @@ firebase-debug.log
 
 # === Batch Files ===
 *.bat
+
+# === OSM Data and Cache ===
+*.osm
+*.osm.pbf
+*.pbf
+/backend/cache/
+/data/*.osm.pbf
+/data/network_graph.json
+
+# === TP Module Specific ===
+backend/cache/osm/
+*.pkl
+backend/models/tp/__pycache__/

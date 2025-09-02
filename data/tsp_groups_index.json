@@ -1,0 +1,248 @@
+{
+  "groups": {
+    "tsp_afe5ef8f-da53-457e-9762-0d8a205700c3": {
+      "group_id": "tsp_afe5ef8f-da53-457e-9762-0d8a205700c3",
+      "path_type": "custom",
+      "path_ids": [
+        "path_983f5334e0f448fe"
+      ],
+      "created_at": "2025-09-01 17:49:08.397933",
+      "last_updated": "2025-09-01T17:49:08.397933"
+    },
+    "tsp_3e96cc22-7136-4f30-872e-03a7377d5013": {
+      "group_id": "tsp_3e96cc22-7136-4f30-872e-03a7377d5013",
+      "path_type": "custom",
+      "path_ids": [
+        "path_8af03597b10c4cfb"
+      ],
+      "created_at": "2025-09-01 17:49:20.363774",
+      "last_updated": "2025-09-01T17:49:20.363774"
+    },
+    "tsp_79263696-40cd-4fd8-83d7-db62297515c1": {
+      "group_id": "tsp_79263696-40cd-4fd8-83d7-db62297515c1",
+      "path_type": "custom",
+      "path_ids": [
+        "path_c5a3eb83485b4359"
+      ],
+      "created_at": "2025-09-01 19:23:28.660054",
+      "last_updated": "2025-09-01T19:23:28.660054"
+    },
+    "tsp_3e58cbed-f7c3-4629-9144-e2137e04b0b2": {
+      "group_id": "tsp_3e58cbed-f7c3-4629-9144-e2137e04b0b2",
+      "path_type": "custom",
+      "path_ids": [
+        "path_dc6d8cb3d9964199"
+      ],
+      "created_at": "2025-09-01 23:10:01.696422",
+      "last_updated": "2025-09-01T23:10:01.696422"
+    },
+    "tsp_5d5c0f4a-1e51-410c-8d25-6aba5ffc922b": {
+      "group_id": "tsp_5d5c0f4a-1e51-410c-8d25-6aba5ffc922b",
+      "path_type": "custom",
+      "path_ids": [
+        "path_142d3127b2b8445d"
+      ],
+      "created_at": "2025-09-01 23:12:33.711523",
+      "last_updated": "2025-09-01T23:12:33.711523"
+    },
+    "tsp_61a9fe7d-906d-4bf8-b554-ec83d5b555c8": {
+      "group_id": "tsp_61a9fe7d-906d-4bf8-b554-ec83d5b555c8",
+      "path_type": "auto",
+      "path_ids": [
+        "path_9de2622d3c3a4fc4"
+      ],
+      "created_at": "2025-09-01 23:23:51.889126",
+      "last_updated": "2025-09-01T23:23:51.889126"
+    },
+    "tsp_4a5dbbbc-d4eb-4eb7-8992-a51677060ab3": {
+      "group_id": "tsp_4a5dbbbc-d4eb-4eb7-8992-a51677060ab3",
+      "path_type": "auto",
+      "path_ids": [
+        "path_19ab024368644305"
+      ],
+      "created_at": "2025-09-01 23:32:36.063891",
+      "last_updated": "2025-09-01T23:32:36.063891"
+    },
+    "tsp_ec235922-07a6-4ed7-81b2-acfe436008a0": {
+      "group_id": "tsp_ec235922-07a6-4ed7-81b2-acfe436008a0",
+      "path_type": "auto",
+      "path_ids": [
+        "path_6e60fc95b0054307"
+      ],
+      "created_at": "2025-09-01 23:39:54.277963",
+      "last_updated": "2025-09-01T23:39:54.277963"
+    },
+    "tsp_e1c0030a-a284-4d1d-a0c6-dec81769e744": {
+      "group_id": "tsp_e1c0030a-a284-4d1d-a0c6-dec81769e744",
+      "path_type": "custom",
+      "path_ids": [
+        "path_15a89983afd641f2"
+      ],
+      "created_at": "2025-09-01 23:40:05.820866",
+      "last_updated": "2025-09-01T23:40:05.820866"
+    },
+    "tsp_3b689416-384d-4bac-b248-614acceff0f5": {
+      "group_id": "tsp_3b689416-384d-4bac-b248-614acceff0f5",
+      "path_type": "auto",
+      "path_ids": [
+        "path_c7fd3d647bff4171"
+      ],
+      "created_at": "2025-09-01 23:40:30.331071",
+      "last_updated": "2025-09-01T23:40:30.331071"
+    },
+    "tsp_f1d5b7e2-320e-4168-9971-b71bb4cdcbaa": {
+      "group_id": "tsp_f1d5b7e2-320e-4168-9971-b71bb4cdcbaa",
+      "path_type": "auto",
+      "path_ids": [
+        "path_32d7969b73b34830"
+      ],
+      "created_at": "2025-09-01 23:40:46.772762",
+      "last_updated": "2025-09-01T23:40:46.772762"
+    },
+    "tsp_b59bb7b2-2c29-4518-8490-6cca9de52779": {
+      "group_id": "tsp_b59bb7b2-2c29-4518-8490-6cca9de52779",
+      "path_type": "auto",
+      "path_ids": [
+        "path_5d61c6a9b28d4852"
+      ],
+      "created_at": "2025-09-01 23:43:51.285647",
+      "last_updated": "2025-09-01T23:43:51.285647"
+    },
+    "tsp_09df67ad-e4c8-4b39-a0fe-c43ab5a2385d": {
+      "group_id": "tsp_09df67ad-e4c8-4b39-a0fe-c43ab5a2385d",
+      "path_type": "auto",
+      "path_ids": [
+        "path_e50e60227c07495a"
+      ],
+      "created_at": "2025-09-01 23:46:34.244132",
+      "last_updated": "2025-09-01T23:46:34.244132"
+    },
+    "tsp_df49a7db-8d24-488b-ace3-6369dbe48241": {
+      "group_id": "tsp_df49a7db-8d24-488b-ace3-6369dbe48241",
+      "path_type": "auto",
+      "path_ids": [
+        "path_574a7f608e624be6"
+      ],
+      "created_at": "2025-09-01 23:46:50.938125",
+      "last_updated": "2025-09-01T23:46:50.938125"
+    },
+    "tsp_be7bd9ff-4551-4dda-95f3-7a2054607149": {
+      "group_id": "tsp_be7bd9ff-4551-4dda-95f3-7a2054607149",
+      "path_type": "auto",
+      "path_ids": [
+        "path_04406fcf522a47f2"
+      ],
+      "created_at": "2025-09-01 23:47:55.912580",
+      "last_updated": "2025-09-01T23:47:55.912580"
+    },
+    "tsp_9b56d762-9cb1-4cd7-b6ab-4b335b43eaa0": {
+      "group_id": "tsp_9b56d762-9cb1-4cd7-b6ab-4b335b43eaa0",
+      "path_type": "auto",
+      "path_ids": [
+        "path_a49fa16ef79f46a6"
+      ],
+      "created_at": "2025-09-01 23:47:59.419237",
+      "last_updated": "2025-09-01T23:47:59.419237"
+    },
+    "tsp_13ba26ea-e52b-4f12-bc82-37ee85bd9b95": {
+      "group_id": "tsp_13ba26ea-e52b-4f12-bc82-37ee85bd9b95",
+      "path_type": "auto",
+      "path_ids": [
+        "path_d467caeedcca4e31"
+      ],
+      "created_at": "2025-09-01 23:49:50.915721",
+      "last_updated": "2025-09-01T23:49:50.915721"
+    },
+    "tsp_d2ce76bd-f9c7-4af8-aa56-2b535e057cae": {
+      "group_id": "tsp_d2ce76bd-f9c7-4af8-aa56-2b535e057cae",
+      "path_type": "auto",
+      "path_ids": [
+        "path_ac403bd133e64e1d"
+      ],
+      "created_at": "2025-09-01 23:50:08.683453",
+      "last_updated": "2025-09-01T23:50:08.683453"
+    },
+    "tsp_0a735aff-8e4b-44f3-bc47-e0026aa7b602": {
+      "group_id": "tsp_0a735aff-8e4b-44f3-bc47-e0026aa7b602",
+      "path_type": "auto",
+      "path_ids": [
+        "path_4134f905aeb546d4"
+      ],
+      "created_at": "2025-09-02 00:03:36.824068",
+      "last_updated": "2025-09-02T00:03:36.824068"
+    },
+    "tsp_b2681797-e576-46cb-8535-fa0f33ea18f6": {
+      "group_id": "tsp_b2681797-e576-46cb-8535-fa0f33ea18f6",
+      "path_type": "auto",
+      "path_ids": [
+        "path_36910808b0964cae"
+      ],
+      "created_at": "2025-09-02 02:00:24.601702",
+      "last_updated": "2025-09-02T02:00:24.601702"
+    },
+    "tsp_e2797857-91f3-4157-8cad-ce811d910fb1": {
+      "group_id": "tsp_e2797857-91f3-4157-8cad-ce811d910fb1",
+      "path_type": "auto",
+      "path_ids": [
+        "path_5d38e009a20647ce"
+      ],
+      "created_at": "2025-09-02 02:00:25.102816",
+      "last_updated": "2025-09-02T02:00:25.102816"
+    },
+    "tsp_d5583516-cae6-44b6-8e60-304552bbbcde": {
+      "group_id": "tsp_d5583516-cae6-44b6-8e60-304552bbbcde",
+      "path_type": "auto",
+      "path_ids": [
+        "path_6e4bf683c9944ded"
+      ],
+      "created_at": "2025-09-02 02:00:25.573709",
+      "last_updated": "2025-09-02T02:00:25.573709"
+    },
+    "tsp_e4ea5a83-302a-4884-a6a6-c9edaf5db820": {
+      "group_id": "tsp_e4ea5a83-302a-4884-a6a6-c9edaf5db820",
+      "path_type": "auto",
+      "path_ids": [
+        "path_4cccf482f01b4540"
+      ],
+      "created_at": "2025-09-02 02:00:25.958145",
+      "last_updated": "2025-09-02T02:00:25.958145"
+    },
+    "tsp_43533ce6-b25c-437b-afa4-2e724a4c1671": {
+      "group_id": "tsp_43533ce6-b25c-437b-afa4-2e724a4c1671",
+      "path_type": "auto",
+      "path_ids": [
+        "path_e0050b67a0cd4711"
+      ],
+      "created_at": "2025-09-02 02:00:26.243544",
+      "last_updated": "2025-09-02T02:00:26.243544"
+    },
+    "tsp_37f66bc3-7f7c-4d32-a7f3-776107c53e3d": {
+      "group_id": "tsp_37f66bc3-7f7c-4d32-a7f3-776107c53e3d",
+      "path_type": "auto",
+      "path_ids": [
+        "path_d053e51980ab44d6"
+      ],
+      "created_at": "2025-09-02 02:00:26.437088",
+      "last_updated": "2025-09-02T02:00:26.437088"
+    },
+    "tsp_2c13da20-39b2-4ff5-aa29-29d0d3105466": {
+      "group_id": "tsp_2c13da20-39b2-4ff5-aa29-29d0d3105466",
+      "path_type": "auto",
+      "path_ids": [
+        "path_b2fbf85eebb3484c"
+      ],
+      "created_at": "2025-09-02 02:00:26.636042",
+      "last_updated": "2025-09-02T02:00:26.636042"
+    },
+    "tsp_04f7e7af-e210-4734-8611-e40f94f6f2be": {
+      "group_id": "tsp_04f7e7af-e210-4734-8611-e40f94f6f2be",
+      "path_type": "auto",
+      "path_ids": [
+        "path_9c05a7c6a2dc4735"
+      ],
+      "created_at": "2025-09-02 02:00:26.776244",
+      "last_updated": "2025-09-02T02:00:26.776244"
+    }
+  },
+  "last_updated": "2025-09-02T02:00:26.776244"
+}

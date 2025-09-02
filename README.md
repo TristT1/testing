@@ -224,7 +224,14 @@ The project contains detailed documentation in multiple README files:
    - Capacity constraints
    - Route optimization
 
-3. **Laboratory Module**
+3. **TP (Transportation Problem)**
+   - Optimal cost transportation planning
+   - Real OSM road network integration
+   - Multiple solution algorithms (NW, LC, VAM, VAM+MODI, LP)
+   - Distance matrix calculation
+   - Route visualization and optimization
+
+4. **Laboratory Module**
    - Experimental features
    - Advanced algorithm testing
    - Custom problem solving

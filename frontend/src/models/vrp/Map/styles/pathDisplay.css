@@ -1,0 +1,43 @@
+/* Path display related styles
+ * Includes path lines and distance labels
+ */
+
+/* ===== Path lines and distance label styles ===== */
+.distance-label {
+  background-color: rgba(255, 255, 255, 0.8);
+  border-radius: 3px;
+  padding: 2px 4px;
+  font-size: 10px;
+  color: #333;
+  pointer-events: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  position: absolute;
+  white-space: nowrap;
+}
+
+/* Map point marking mode styles */
+.map-pointing-mode {
+  cursor: crosshair !important;
+}
+
+.map-pointing-mode .map {
+  z-index: 1;
+  pointer-events: auto !important;
+}
+
+.map-pointing-mode .mapboxgl-canvas {
+  cursor: crosshair !important;
+}
+
+/* Override all mapbox controls and elements mouse pointer */
+.map-pointing-mode .mapboxgl-control-container * {
+  cursor: auto !important;
+}
+
+/* Ensure map area captures all clicks in point marking mode */
+.map-pointing-mode .mapboxgl-canvas-container {
+  cursor: crosshair !important;
+  pointer-events: all !important;
+}
+
+ 
