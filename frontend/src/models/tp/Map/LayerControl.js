@@ -67,12 +67,6 @@ const LayerControl = ({ map, mapReady, currentMode }) => {
       isDisabled: distanceLabelsAutoHide?.shouldAutoHide && !layerVisibility.distanceLabels,
       isModeDisabled: isLayerDisabledForMode('distanceLabels')
     },
-    {
-      key: 'roadNetwork',
-      label: '🛣️ Road Network',
-      description: 'OpenStreetMap road network data',
-      isModeDisabled: false // Road network is available in all modes
-    }
   ];
 
   return (

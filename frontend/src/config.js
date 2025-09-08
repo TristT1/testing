@@ -21,10 +21,6 @@ export const USER_PATH_COST_API = `${API_BASE_URL}/api/paths`;
 export const TSP_SOLVE_API = `${API_BASE_URL}/api/tsp/solve`;
 export const TSP_ALGORITHMS_API = `${API_BASE_URL}/api/tsp/algorithms`;
 export const TP_SOLVE_API = `${API_BASE_URL}/api/tp/solve`;
-export const TP_OSM_DISTANCE_MATRIX_API = `${API_BASE_URL}/api/tp/osm/distance-matrix`;
-export const TP_OSM_SOLVE_API = `${API_BASE_URL}/api/tp/osm/solve`;
-
-export const TP_OSM_NETWORK_GEOJSON_API = `${API_BASE_URL}/api/tp/osm/network/geojson`;
 export const VRP_SOLVE_API = `${API_BASE_URL}/api/vrp/solve`;
 export const VRP_ALGORITHMS_API = `${API_BASE_URL}/api/vrp/algorithms`;
 export const PATHS_GET_API = `${API_BASE_URL}/api/paths`;
