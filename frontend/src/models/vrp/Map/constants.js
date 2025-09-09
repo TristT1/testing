@@ -6,9 +6,9 @@ export const MELBOURNE_COORDINATES = { lng: 144.9631, lat: -37.8136 };
 
 // Marker color configuration
 export const MARKER_COLORS = {
-  [LocationType.NORMAL]: '#3498db',   // Normal point - Blue
+  [LocationType.NORMAL]: '#e74c3c',   // Normal point - Red
   [LocationType.START]: '#f39c12',    // Start point - Orange
-  [LocationType.END]: '#e74c3c',      // End point - Red
+  [LocationType.END]: '#8e44ad',      // End point - Purple
   [LocationType.WAYPOINT]: '#2ecc71'  // Waypoint - Green
 };
 

@@ -1,28 +1,177 @@
-/* Custom path container */
+/* ===== Custom Path – overall layout ===== */
 .custom-mode-container {
   padding-bottom: 20px;
 }
 
-/* Custom path builder */
+.mode-description {
+  margin-bottom: 12px;
+}
+
+.mode-title-container h3 {
+  margin: 0;
+}
+
+.mode-help-button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #e0e0e0;
+  background: #fff;
+  cursor: pointer;
+  line-height: 26px;
+  text-align: center;
+  font-weight: 600;
+  color: #555;
+  transition: box-shadow .2s, transform .05s;
+}
+.mode-help-button:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.mode-help-button:active { transform: translateY(1px); }
+
+/* ===== Controls row (align like Setup Points) ===== */
+.tp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0 14px;
+}
+
+/* Shared button look (mirrors Setup Points big buttons) */
+.btn {
+  appearance: none;
+  border: 1px solid #1e7e34;
+  background: #28a745;            /* green primary */
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .2px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(0,0,0,.04), 0 8px 20px rgba(40,167,69,.15);
+  transition: background .15s, box-shadow .2s, transform .05s, border-color .15s;
+}
+.btn:hover {
+  background: #218838;
+  box-shadow: 0 2px 0 rgba(0,0,0,.04), 0 10px 24px rgba(40,167,69,.22);
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled {
+  background: #cfe9d6;
+  border-color: #cfe9d6;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Blue secondary button (like “Download Example CSV”) */
+.btn.secondary {
+  background: #1f8ad8;
+  border-color: #1879bf;
+  box-shadow: 0 2px 0 rgba(0,0,0,.04), 0 8px 20px rgba(31,138,216,.15);
+}
+.btn.secondary:hover {
+  background: #1976c9;
+  box-shadow: 0 2px 0 rgba(0,0,0,.04), 0 10px 24px rgba(31,138,216,.22);
+}
+
+/* Solve button keeps green primary */
+.btn-success,
+.solve-btn { /* alias */
+  background: #28a745;
+  border-color: #1e7e34;
+}
+
+/* Toggle “Add: Supply/Demand” – outlined pill, with badge */
+.btn.toggle {
+  background: #fff;
+  color: #2b2b2b;
+  border-color: #d0d7de;
+  box-shadow: none;
+}
+.btn.toggle:hover { background: #f6f8fa; border-color: #c3c9d1; }
+.btn.toggle.supply { color: #1e7e34; border-color: #a9d6b5; background: #f4fbf6; }
+.btn.toggle.supply:hover { background: #e8f7ed; border-color: #8fc8a0; }
+
+/* Small circular badge on toggle */
+.btn .badge {
+  margin-left: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #e9f5ff;
+  color: #0b69c7;
+  border: 1px solid #cfe6ff;
+}
+
+/* Quantity input styled like Setup points text fields */
+.qty-input {
+  min-width: 140px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  outline: none;
+  transition: box-shadow .2s, border-color .15s;
+}
+.qty-input:focus {
+  border-color: #1f8ad8;
+  box-shadow: 0 0 0 3px rgba(31,138,216,.15);
+}
+
+/* ===== Feedback & cards ===== */
+.error-message {
+  background: #fdecea;
+  color: #b02a37;
+  border: 1px solid #f5c2c7;
+  border-left: 4px solid #dc3545;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.solve-result-card,
+.location-points-card {
+  margin-top: 12px;
+  background: #fff;
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.04);
+}
+
+.solve-result-card h4 {
+  margin: 0 0 8px;
+}
+
+/* <details> pretty */
+.solve-result-card details {
+  border: 1px solid #eef2f6;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fafbfd;
+}
+.solve-result-card summary { cursor: pointer; font-weight: 600; }
+.solve-result-card pre { margin: 8px 0 0; }
+
+/* ===== (Keep legacy styles below if other components still use them) ===== */
+
+/* Custom path builder (legacy) */
 .custom-path-builder {
   margin-top: 15px;
   padding: 15px;
   background-color: #f9f9f9;
   border-radius: 4px;
 }
+.custom-path-builder h4 { margin: 0 0 10px; color: #333; }
+.custom-path-builder p { margin-bottom: 15px; color: #666; }
 
-.custom-path-builder h4 {
-  margin-top: 0;
-  margin-bottom: 10px;
-  color: #333;
-}
-
-.custom-path-builder p {
-  margin-bottom: 15px;
-  color: #666;
-}
-
-/* Path sequence */
+/* Sequence & misc (legacy) */
 .custom-path-sequence {
   margin: 15px 0;
   padding: 15px;
@@ -30,275 +179,61 @@
   border-radius: 4px;
   border-left: 4px solid #2196F3;
 }
-
-.custom-path-sequence h5 {
-  margin-top: 0;
-  margin-bottom: 10px;
-  color: #333;
-  font-size: 16px;
-}
-
-/* Empty path message */
+.custom-path-sequence h5 { margin: 0 0 10px; color: #333; font-size: 16px; }
 .empty-path-message {
-  padding: 15px;
-  background-color: #e3f2fd;
-  border-radius: 4px;
-  color: #1976d2;
-  font-size: 14px;
-  text-align: center;
+  padding: 15px; background: #e3f2fd; border-radius: 4px; color: #1976d2;
+  font-size: 14px; text-align: center;
 }
-
-/* Path sequence list */
-.path-sequence-list {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
+.path-sequence-list { display: flex; flex-direction: column; gap: 5px; }
 .path-sequence-item {
-  display: flex;
-  align-items: center;
-  padding: 8px 10px;
-  background-color: white;
-  border-radius: 4px;
-  border: 1px solid #e0e0e0;
+  display: flex; align-items: center; padding: 8px 10px; background: #fff;
+  border-radius: 4px; border: 1px solid #e0e0e0;
 }
+.path-point-name { flex: 1; font-size: 14px; padding: 2px 0; }
+.path-point-remove { background: none; border: none; cursor: pointer; color: #f44336; font-size: 16px; padding: 0 5px; }
+.path-point-remove:hover { color: #d32f2f; }
 
-.path-point-name {
-  flex: 1;
-  font-size: 14px;
-  padding: 2px 0;
-}
-
-.path-point-remove {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: #f44336;
-  font-size: 16px;
-  padding: 0 5px;
-}
-
-.path-point-remove:hover {
-  color: #d32f2f;
-}
-
-/* Available points list */
-.available-points {
-  margin: 15px 0;
-}
-
-.available-points h5 {
-  margin-bottom: 10px;
-  color: #333;
-  font-size: 16px;
-}
-
-.available-points-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
+.available-points { margin: 15px 0 20px; }
+.available-points h5 { margin-bottom: 10px; color: #333; font-size: 16px; }
+.available-points-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .available-point-btn {
-  background-color: #e3f2fd;
-  border: 1px solid #bbdefb;
-  color: #1976d2;
-  padding: 8px 12px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.3s;
+  background: #fff; border: 1px solid #e9ecef; color: #1976d2;
+  padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 13px;
+  transition: all .2s; gap: 8px;
 }
+.available-point-btn:hover { background: #e9ecef; border-color: #ced4da; }
 
-.available-point-btn:hover {
-  background-color: #bbdefb;
-}
-
-/* Path distance display */
 .path-distance {
-  margin: 20px 0 15px;
-  padding: 10px 15px;
-  background-color: #e8f5e9;
-  border-radius: 4px;
-  color: #2e7d32;
-  font-weight: bold;
-  text-align: center;
-  border-left: 4px solid #4CAF50;
+  margin: 20px 0 15px; padding: 10px 15px; background: #e8f5e9; border-radius: 4px;
+  color: #2e7d32; font-weight: 700; text-align: center; border-left: 4px solid #4CAF50;
 }
 
-/* Path action buttons */
-.custom-path-actions {
-  margin-top: 20px;
-  display: flex;
-  justify-content: center;
-  gap: 15px;
-}
-
-.primary-button {
-  background-color: #2196F3;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 8px 15px;
-  font-weight: bold;
-  cursor: pointer;
-  min-width: 120px;
-}
-
-.primary-button:hover {
-  background-color: #0b7dda;
-}
-
-.primary-button:disabled {
-  background-color: #bbdefb;
-  cursor: not-allowed;
-}
-
-/* Path completion message */
-.path-complete-message {
-  margin-top: 15px;
-  padding: 10px 15px;
-  background-color: #e8f5e9;
-  border-radius: 4px;
-  border-left: 4px solid #4CAF50;
-  color: #2e7d32;
-  font-size: 14px;
-}
-
-/* Loop path indicator */
-.loop-indicator {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 10px;
-  background-color: #e3f2fd;
-  padding: 3px 8px;
-  border-radius: 12px;
-  font-size: 12px;
-  color: #0277bd;
-  font-weight: normal;
-}
-
-.loop-indicator-icon {
-  margin-right: 4px;
-  font-size: 14px;
-}
-
-/* Optional location point styles */
-.available-points {
-  margin-bottom: 20px;
-}
-
-.available-points-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.available-point-btn {
-  gap: 8px;
-  background-color: white;
-  border-radius: 4px;
-  border: 1px solid #e9ecef;
-  font-size: 13px;
-  transition: all 0.2s;
-}
-
-.available-point-btn:hover {
-  background-color: #e9ecef;
-  border-color: #ced4da;
-}
-
-/* Action button styles */
-.custom-path-actions {
-  display: flex;
-  margin-top: 20px;
-}
+.custom-path-actions { display: flex; justify-content: center; gap: 15px; margin-top: 20px; }
+.primary-button { color-scheme: btn; } /* if CSS modules not used, ignore */
 
 .reset-btn {
-  color: white;
-  border: none;
-  background-color: #dc3545;
-  border-radius: 4px;
-  cursor: pointer;
-  padding: 10px 20px;
-  font-size: 14px;
+  color: #fff; border: none; background: #dc3545; border-radius: 4px; cursor: pointer;
+  padding: 10px 20px; font-size: 14px;
 }
+.reset-btn:hover { background: #c82333; }
+.reset-btn:disabled { background: #ccc; cursor: not-allowed; }
 
-.reset-btn:hover {
-  background-color: #c82333;
-}
-
-.reset-btn:disabled {
-  background-color: #cccccc;
-  cursor: not-allowed;
-}
-
-/* Start point badge styles */
 .start-badge {
-  border: 1px solid #c3e6cb;
-  border-radius: 4px;
-  padding: 2px 5px;
-  font-size: 12px;
-  color: #28a745;
-  margin-left: 5px;
+  border: 1px solid #c3e6cb; border-radius: 4px; padding: 2px 5px; font-size: 12px;
+  color: #28a745; margin-left: 5px;
 }
 
-/* Map selection mode toggle button styles */
+/* Map selection notice (legacy) */
 .map-selection-toggle {
-  margin: 15px 0;
-  padding: 10px;
-  background-color: #f0f7ff;
-  border-radius: 4px;
-  border: 1px solid #cce5ff;
+  margin: 15px 0; padding: 10px; background: #f0f7ff; border-radius: 4px; border: 1px solid #cce5ff;
 }
-
-/* Enhanced visual feedback when map point selection mode is active */
-.map-selection-toggle.active {
-  background-color: #e1f5fe;
-  border: 2px solid #29b6f6;
-  box-shadow: 0 0 8px rgba(41, 182, 246, 0.3);
-}
-
+.map-selection-toggle.active { background: #e1f5fe; border: 2px solid #29b6f6; box-shadow: 0 0 8px rgba(41,182,246,.3); }
 .map-selection-btn {
-  background-color: #e1f5fe;
-  color: #0288d1;
-  border: 1px solid #b3e5fc;
-  padding: 8px 15px;
-  border-radius: 4px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.2s;
-  width: 100%;
+  background: #e1f5fe; color: #0288d1; border: 1px solid #b3e5fc;
+  padding: 8px 15px; border-radius: 4px; font-weight: 700; cursor: pointer; transition: all .2s; width: 100%;
 }
-
-.map-selection-btn:hover {
-  background-color: #b3e5fc;
-}
-
-.map-selection-btn.active {
-  background-color: #0288d1;
-  color: white;
-  border-color: #0277bd;
-}
-
-.map-selection-hint {
-  margin-top: 8px;
-  font-size: 12px;
-  color: #0288d1;
-  text-align: center;
-  font-style: italic;
-}
-
-.map-selection-toggle h5 {
-  margin-top: 0;
-  margin-bottom: 10px;
-  font-size: 14px;
-  color: #0288d1;
-}
-
-.selection-hint {
-  margin: 5px 0 10px;
-  font-size: 13px;
-  color: #666;
-} 
+.map-selection-btn:hover { background: #b3e5fc; }
+.map-selection-btn.active { background: #0288d1; color: #fff; border-color: #0277bd; }
+.map-selection-hint { margin-top: 8px; font-size: 12px; color: #0288d1; text-align: center; font-style: italic; }
+.map-selection-toggle h5 { margin: 0 0 10px; font-size: 14px; color: #0288d1; }
+.selection-hint { margin: 5px 0 10px; font-size: 13px; color: #666; }

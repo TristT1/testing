@@ -22,6 +22,7 @@ export const useLayerControl = (map, mapReady) => {
     customPath: true,
     locationPoints: true, // Layer 3 + Layer 4 combined control
     distanceLabels: true,
+    roadNetwork: false // OSM road network layer
   });
 
   // Auto-hide distance labels state
@@ -114,6 +115,19 @@ export const useLayerControl = (map, mapReady) => {
                 }
               }, 10);
             }
+          }
+          break;
+          
+        case 'roadNetwork':
+          // OSM road network layer control
+          const OSM_ROAD_NETWORK_LAYER_ID = 'osm-road-network-layer';
+          const OSM_ROAD_NETWORK_LABELS_ID = 'osm-road-network-layer-labels';
+          
+          if (map.getLayer(OSM_ROAD_NETWORK_LAYER_ID)) {
+            map.setLayoutProperty(OSM_ROAD_NETWORK_LAYER_ID, 'visibility', visibility);
+          }
+          if (map.getLayer(OSM_ROAD_NETWORK_LABELS_ID)) {
+            map.setLayoutProperty(OSM_ROAD_NETWORK_LABELS_ID, 'visibility', visibility);
           }
           break;
           
@@ -220,6 +234,12 @@ export const useLayerControl = (map, mapReady) => {
       // Check distance labels layer
       if (map.getLayer(DISTANCE_LABELS_LAYER)) {
         updates.distanceLabels = map.getLayoutProperty(DISTANCE_LABELS_LAYER, 'visibility') !== 'none';
+      }
+      
+      // Check OSM road network layer
+      const OSM_ROAD_NETWORK_LAYER_ID = 'osm-road-network-layer';
+      if (map.getLayer(OSM_ROAD_NETWORK_LAYER_ID)) {
+        updates.roadNetwork = map.getLayoutProperty(OSM_ROAD_NETWORK_LAYER_ID, 'visibility') !== 'none';
       }
       
       setLayerVisibility(prev => ({ ...prev, ...updates }));

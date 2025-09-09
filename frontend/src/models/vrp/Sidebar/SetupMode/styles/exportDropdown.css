@@ -1,0 +1,183 @@
+/* Export Dropdown Styles */
+
+.export-dropdown {
+  position: relative;
+  display: inline-block;
+  margin-right: 10px;
+}
+
+.export-dropdown-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #2196F3, #1976D2);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 130px;
+  box-shadow: 0 2px 4px rgba(33, 150, 243, 0.3);
+}
+
+.export-dropdown-btn:hover {
+  background: linear-gradient(135deg, #1976D2, #1565C0);
+  box-shadow: 0 4px 8px rgba(33, 150, 243, 0.4);
+  transform: translateY(-1px);
+}
+
+.export-dropdown-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(33, 150, 243, 0.3);
+}
+
+.export-icon {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.dropdown-arrow {
+  font-size: 10px;
+  transition: transform 0.2s ease;
+  opacity: 0.8;
+}
+
+.dropdown-arrow.open {
+  transform: rotate(180deg);
+}
+
+/* Dropdown Menu */
+.export-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  margin-top: 4px;
+  overflow: hidden;
+  animation: dropdownFadeIn 0.2s ease;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Export Options */
+.export-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  background: white;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  text-align: left;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.export-option:last-child {
+  border-bottom: none;
+}
+
+.export-option:hover {
+  background-color: #f8f9fa;
+}
+
+.export-option:active {
+  background-color: #e9ecef;
+}
+
+.format-icon {
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.export-option-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.format-name {
+  font-weight: 500;
+  font-size: 13px;
+  color: #2c3e50;
+  line-height: 1.2;
+}
+
+.format-desc {
+  font-size: 11px;
+  color: #6c757d;
+  line-height: 1.2;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .export-dropdown-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    min-width: 110px;
+  }
+  
+  .export-option {
+    padding: 10px 12px;
+  }
+  
+  .format-name {
+    font-size: 12px;
+  }
+  
+  .format-desc {
+    font-size: 10px;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .export-dropdown-menu {
+    background: #2d3748;
+    border-color: #4a5568;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+  
+  .export-option {
+    background: #2d3748;
+    border-bottom-color: #4a5568;
+    color: #e2e8f0;
+  }
+  
+  .export-option:hover {
+    background-color: #4a5568;
+  }
+  
+  .export-option:active {
+    background-color: #718096;
+  }
+  
+  .format-name {
+    color: #e2e8f0;
+  }
+  
+  .format-desc {
+    color: #a0aec0;
+  }
+}

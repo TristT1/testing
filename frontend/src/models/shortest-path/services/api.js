@@ -98,10 +98,12 @@ export const testApiConnection = async () => {
   }
 };
 
-export default {
+const shortestPathAPI = {
   calculateShortestPath,
   getAvailableAlgorithms,
   getSampleGraphs,
   healthCheck,
   testApiConnection,
 };
+
+export default shortestPathAPI;

@@ -13,10 +13,16 @@ import * as VehicleServices from './VehicleServices';
 
 // Unified export of all functionality - Data Services
 export const {
-  // Data import/export services
+  // Data export services
   exportLocationsToJson,
+  exportLocationsToCsv,
+  exportLocationsToGeoJson,
+  // Data import services
   importLocationsFromJson,
-  // GeoJSON creation and export services
+  importLocationsFromGeoJson,
+  importLocationsFromCsv,
+  importLocationsFromFile,
+  // Path export services
   createPathGeoJson,
   exportPathToGeoJson
 } = DataServices;

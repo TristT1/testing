@@ -45,7 +45,7 @@ export default function CustomMode() {
     contextCustomPath && contextCustomPath.length > 1 && contextCustomPath._isConfirmed
   );
   const [pathConfirmed, setPathConfirmed] = useState(
-    contextCustomPath && contextCustomPath._isConfirmed || false
+    (contextCustomPath && contextCustomPath._isConfirmed) || false
   );
   const [initialized, setInitialized] = useState(false);
   const [showHelp, setShowHelp] = useState(false);

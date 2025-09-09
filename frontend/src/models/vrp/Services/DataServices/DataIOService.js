@@ -59,6 +59,109 @@ export const exportLocationsToJson = (locations, filename = "locations.json") =>
 };
 
 /**
+ * Export locations as CSV file and download
+ * @param {Array} locations - Array of location points
+ * @param {string} filename - Filename, defaults to "locations.csv"
+ */
+export const exportLocationsToCsv = (locations, filename = "locations.csv") => {
+  try {
+    // Create CSV header
+    const headers = ['id', 'name', 'latitude', 'longitude', 'type'];
+    const csvContent = [
+      headers.join(','),
+      ...locations.map(loc => [
+        loc.id,
+        `"${loc.name}"`, // Wrap name in quotes to handle commas
+        loc.latitude,
+        loc.longitude,
+        loc.type
+      ].join(','))
+    ].join('\n');
+    
+    // Create Blob object
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    
+    // Create download link
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    
+    // Add to DOM, trigger download, then remove
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    // Release URL object
+    URL.revokeObjectURL(url);
+    
+    return true;
+  } catch (error) {
+    console.error('Failed to export CSV data:', error);
+    throw error;
+  }
+};
+
+/**
+ * Export locations as GeoJSON file and download
+ * @param {Array} locations - Array of location points
+ * @param {string} filename - Filename, defaults to "locations.geojson"
+ */
+export const exportLocationsToGeoJson = (locations, filename = "locations.geojson") => {
+  try {
+    // Create GeoJSON FeatureCollection
+    const geojson = {
+      type: "FeatureCollection",
+      crs: {
+        type: "name",
+        properties: {
+          name: "urn:ogc:def:crs:OGC:1.3:CRS84"
+        }
+      },
+      features: locations.map(loc => ({
+        type: "Feature",
+        properties: {
+          id: loc.id,
+          name: loc.name,
+          type: loc.type,
+          exported_from: "VRP_Module",
+          export_time: new Date().toISOString()
+        },
+        geometry: {
+          type: "Point",
+          coordinates: [parseFloat(loc.longitude), parseFloat(loc.latitude)]
+        }
+      }))
+    };
+    
+    // Convert to JSON string
+    const jsonString = JSON.stringify(geojson, null, 2);
+    
+    // Create Blob object
+    const blob = new Blob([jsonString], { type: "application/geo+json" });
+    
+    // Create download link
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    
+    // Add to DOM, trigger download, then remove
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    // Release URL object
+    URL.revokeObjectURL(url);
+    
+    return true;
+  } catch (error) {
+    console.error('Failed to export GeoJSON data:', error);
+    throw error;
+  }
+};
+
+/**
  * Import path point data from JSON file
  * @param {File} file - Uploaded JSON file
  * @returns {Promise<Array>} - Parsed array of location points
@@ -110,6 +213,208 @@ export const importLocationsFromJson = (file) => {
       reject(error);
     }
   });
+};
+
+/**
+ * Import locations from GeoJSON file
+ * @param {File} file - Uploaded GeoJSON file
+ * @returns {Promise<Array>} - Parsed array of location points
+ */
+export const importLocationsFromGeoJson = (file) => {
+  return new Promise((resolve, reject) => {
+    try {
+      const reader = new FileReader();
+      
+      reader.onload = (event) => {
+        try {
+          const geojsonData = JSON.parse(event.target.result);
+          
+          // Validate GeoJSON format
+          if (geojsonData.type !== 'FeatureCollection') {
+            throw new Error('Invalid GeoJSON format, must be a FeatureCollection');
+          }
+          
+          const features = geojsonData.features || [];
+          if (!features.length) {
+            throw new Error('GeoJSON file contains no features');
+          }
+          
+          // Convert GeoJSON features to location points
+          const validatedLocations = features.map((feature, index) => {
+            // Validate feature structure
+            if (feature.type !== 'Feature') {
+              throw new Error(`Feature ${index+1} is not a valid Feature`);
+            }
+            
+            const geometry = feature.geometry || {};
+            if (geometry.type !== 'Point') {
+              throw new Error(`Feature ${index+1} is not a Point geometry`);
+            }
+            
+            const coordinates = geometry.coordinates || [];
+            if (coordinates.length < 2) {
+              throw new Error(`Feature ${index+1} has invalid coordinates`);
+            }
+            
+            const [longitude, latitude] = coordinates;
+            const properties = feature.properties || {};
+            
+            // Generate name from properties
+            let name = properties.name || 
+                      properties.title || 
+                      properties.label ||
+                      properties.operator ||
+                      `Point ${index+1}`;
+            
+            // If name contains address info, use it
+            if (!properties.name && properties['addr:street']) {
+              const addrParts = [];
+              if (properties['addr:housenumber']) addrParts.push(properties['addr:housenumber']);
+              if (properties['addr:street']) addrParts.push(properties['addr:street']);
+              if (properties['addr:suburb']) addrParts.push(properties['addr:suburb']);
+              if (addrParts.length > 0) name = addrParts.join(' ');
+            }
+            
+            return {
+              id: properties.id || properties.osm_id || uuidv4(),
+              name: name,
+              latitude: parseFloat(latitude),
+              longitude: parseFloat(longitude),
+              type: LocationType.NORMAL
+            };
+          });
+          
+          resolve(validatedLocations);
+        } catch (parseError) {
+          reject(parseError);
+        }
+      };
+      
+      reader.onerror = () => {
+        reject(new Error('File read failed'));
+      };
+      
+      reader.readAsText(file);
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
+/**
+ * Import locations from CSV file
+ * @param {File} file - Uploaded CSV file
+ * @returns {Promise<Array>} - Parsed array of location points
+ */
+export const importLocationsFromCsv = (file) => {
+  return new Promise((resolve, reject) => {
+    try {
+      const reader = new FileReader();
+      
+      reader.onload = (event) => {
+        try {
+          const csvText = event.target.result;
+          const lines = csvText.split('\n').filter(line => line.trim());
+          
+          if (lines.length < 2) {
+            throw new Error('CSV file must contain at least a header row and one data row');
+          }
+          
+          // Parse header
+          const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+          
+          // Find coordinate columns (support multiple naming conventions)
+          const latIndex = headers.findIndex(h => 
+            h.includes('lat') || h.includes('y') || h === 'latitude'
+          );
+          const lngIndex = headers.findIndex(h => 
+            h.includes('lng') || h.includes('lon') || h.includes('x') || h === 'longitude'
+          );
+          
+          if (latIndex === -1 || lngIndex === -1) {
+            throw new Error('CSV file must contain latitude and longitude columns (lat/latitude, lng/lon/longitude)');
+          }
+          
+          // Find optional columns
+          const nameIndex = headers.findIndex(h => 
+            h.includes('name') || h.includes('title') || h.includes('label')
+          );
+          const idIndex = headers.findIndex(h => 
+            h.includes('id') || h === 'identifier'
+          );
+          const typeIndex = headers.findIndex(h => 
+            h.includes('type') || h.includes('category')
+          );
+          
+          // Parse data rows
+          const validatedLocations = [];
+          for (let i = 1; i < lines.length; i++) {
+            const values = lines[i].split(',').map(v => v.trim());
+            
+            if (values.length < headers.length) {
+              console.warn(`Row ${i+1} has fewer columns than header, skipping`);
+              continue;
+            }
+            
+            const latitude = parseFloat(values[latIndex]);
+            const longitude = parseFloat(values[lngIndex]);
+            
+            if (isNaN(latitude) || isNaN(longitude)) {
+              console.warn(`Row ${i+1} has invalid coordinates, skipping`);
+              continue;
+            }
+            
+            const location = {
+              id: (idIndex >= 0 && values[idIndex]) ? values[idIndex] : uuidv4(),
+              name: (nameIndex >= 0 && values[nameIndex]) ? values[nameIndex] : `Point ${i}`,
+              latitude: latitude,
+              longitude: longitude,
+              type: (typeIndex >= 0 && values[typeIndex]) ? values[typeIndex] : LocationType.NORMAL
+            };
+            
+            validatedLocations.push(location);
+          }
+          
+          if (validatedLocations.length === 0) {
+            throw new Error('No valid location points found in CSV file');
+          }
+          
+          resolve(validatedLocations);
+        } catch (parseError) {
+          reject(parseError);
+        }
+      };
+      
+      reader.onerror = () => {
+        reject(new Error('File read failed'));
+      };
+      
+      reader.readAsText(file);
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
+/**
+ * Detect file format and import accordingly
+ * @param {File} file - Uploaded file
+ * @returns {Promise<Array>} - Parsed array of location points
+ */
+export const importLocationsFromFile = (file) => {
+  const fileName = file.name.toLowerCase();
+  const fileType = file.type.toLowerCase();
+  
+  // Determine file format
+  if (fileName.endsWith('.geojson') || fileName.endsWith('.json') && fileType.includes('geo')) {
+    return importLocationsFromGeoJson(file);
+  } else if (fileName.endsWith('.csv') || fileType.includes('csv')) {
+    return importLocationsFromCsv(file);
+  } else if (fileName.endsWith('.json') || fileType.includes('json')) {
+    return importLocationsFromJson(file);
+  } else {
+    return Promise.reject(new Error('Unsupported file format. Please upload JSON, GeoJSON, or CSV files.'));
+  }
 };
 
 /**

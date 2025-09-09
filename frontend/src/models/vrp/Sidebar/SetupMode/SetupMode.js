@@ -2,8 +2,7 @@ import React, { useState, useRef } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import LocationList, { LocationType } from '../LocationList';
 import { 
-  exportLocationsToJson, 
-  importLocationsFromJson,
+  importLocationsFromFile,
   SETUP_SUBMODES,
   isSetupMode
 } from '../../Services';
@@ -113,13 +112,8 @@ export default function SetupMode(props) {
     if (!file) return;
 
     try {
-      // Validate file type
-      if (file.type !== 'application/json' && !file.name.endsWith('.json')) {
-        throw new Error('Please upload a JSON format file');
-      }
-
-      // Import location points
-      const importedLocations = await importLocationsFromJson(file);
+      // Import location points using universal importer
+      const importedLocations = await importLocationsFromFile(file);
       
       // Renumber location points while preserving original types
       const renumberedLocations = importedLocations.map((loc, index) => ({
@@ -233,7 +227,6 @@ export default function SetupMode(props) {
       
       {/* Setup actions */}
       <SetupActions 
-        exportLocationsToJson={exportLocationsToJson}
         locations={locations}
         handleReset={handleReset}
       />

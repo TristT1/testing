@@ -119,10 +119,7 @@ export const initializeMapLayers = (map, shouldShowDistanceLabels) => {
     type: 'geojson',
     data: {
       type: 'FeatureCollection',
-      features: [],
-      properties: {
-        pathType: 'auto'
-      }
+      features: []
     }
   });
   
@@ -150,10 +147,7 @@ export const initializeMapLayers = (map, shouldShowDistanceLabels) => {
     type: 'geojson',
     data: {
       type: 'FeatureCollection',
-      features: [],
-      properties: {
-        pathType: 'custom'
-      }
+      features: []
     }
   });
   
@@ -181,10 +175,7 @@ export const initializeMapLayers = (map, shouldShowDistanceLabels) => {
     type: 'geojson',
     data: {
       type: 'FeatureCollection',
-      features: [],
-      properties: {
-        pathType: 'unfinished'
-      }
+      features: []
     }
   });
   
@@ -261,29 +252,21 @@ export const initializeMapLayers = (map, shouldShowDistanceLabels) => {
         ['==', ['get', 'type'], LocationType.WAYPOINT], MARKER_COLORS[LocationType.WAYPOINT],
         MARKER_COLORS[LocationType.NORMAL]
       ],
-      // Responsive circle size - based on zoom level (matching TSP standards)
+      // Circle size - responsive based on zoom level
       'circle-radius': [
         'interpolate',
         ['linear'],
         ['zoom'],
-        8, 8,    // Zoom level 8: radius 8px (city level)
-        10, 12,  // Zoom level 10: radius 12px
-        12, 14,  // Zoom level 12: radius 14px (default size)
-        15, 18,  // Zoom level 15: radius 18px (street level)
-        18, 24   // Zoom level 18: radius 24px (building level)
+        8, ['case', ['==', ['get', 'isStart'], true], 4, 3],    // Very zoomed out: small dots
+        10, ['case', ['==', ['get', 'isStart'], true], 6, 5],   // City level: medium dots
+        12, ['case', ['==', ['get', 'isStart'], true], 18, 16], // District level: full circles with numbers
+        15, ['case', ['==', ['get', 'isStart'], true], 20, 18], // Street level: larger circles
+        18, ['case', ['==', ['get', 'isStart'], true], 22, 20]  // Building level: largest circles
       ],
-      // Responsive stroke width
-      'circle-stroke-width': [
-        'interpolate',
-        ['linear'],
-        ['zoom'],
-        8, 1,    // City level: thin stroke
-        12, 2,   // Default level: normal stroke
-        15, 3,   // Street level: thick stroke
-        18, 4    // Building level: thickest stroke
-      ],
+      // Stroke width
+      'circle-stroke-width': 2,
       'circle-stroke-color': '#ffffff',
-      'circle-opacity': 0.9
+      'circle-opacity': 0.95
     }
   });
   
@@ -294,37 +277,39 @@ export const initializeMapLayers = (map, shouldShowDistanceLabels) => {
     source: POINTS_SOURCE,
     layout: {
       'text-field': ['get', 'name'],
-      'text-font': ['Open Sans Semibold', 'Arial Unicode MS Bold'],
-      // Responsive text size - based on zoom level (matching TSP standards)
+      'text-font': ['Noto Sans Regular', 'Arial Unicode MS Regular'],
+      // Text size - responsive and only visible at higher zoom levels
       'text-size': [
         'interpolate',
         ['linear'],
         ['zoom'],
-        8, 14,   // Zoom level 8: text 14px (city level)
-        10, 18,  // Zoom level 10: text 18px
-        12, 22,  // Zoom level 12: text 22px (default size)
-        15, 26,  // Zoom level 15: text 26px (street level)
-        18, 32   // Zoom level 18: text 32px (building level)
+        8, 0,   // Zoom 8: no text (invisible)
+        10, 0,  // Zoom 10: no text (invisible)
+        12, ['case', ['==', ['get', 'isStart'], true], 16, 14], // Zoom 12+: show numbers
+        15, ['case', ['==', ['get', 'isStart'], true], 18, 16], // Zoom 15+: larger text
+        18, ['case', ['==', ['get', 'isStart'], true], 20, 18]  // Zoom 18+: largest text
       ],
       'text-allow-overlap': true,
       'text-ignore-placement': true,
-      'text-anchor': 'center', // Ensure text is centered on point
-      'text-offset': [0, 0],   // Avoid any offset
-      'text-justify': 'center' // Text internal alignment
+      'text-anchor': 'center',
+      'text-offset': [0, 0],
+      'text-justify': 'center'
     },
     paint: {
       'text-color': '#ffffff',
-      // Responsive text halo width (matching TSP standards)
-      'text-halo-width': [
+      // Text opacity - fully hidden at low zoom levels
+      'text-opacity': [
         'interpolate',
         ['linear'],
         ['zoom'],
-        8, 0.3,   // City level: thin halo
-        12, 0.5,  // Default level: normal halo
-        15, 0.8,  // Street level: thick halo
-        18, 1.2   // Building level: thickest halo
+        8, 0,    // Zoom 8: completely hidden
+        10, 0,   // Zoom 10: completely hidden
+        11, 0,   // Zoom 11: completely hidden
+        12, 1.0, // Zoom 12+: fully visible
+        18, 1.0  // Zoom 18: fully visible
       ],
-      'text-halo-color': 'rgba(0,0,0,0.3)'
+      // Remove text halo for cleaner look inside circles
+      'text-halo-width': 0
     }
   });
   
@@ -344,20 +329,41 @@ export const initializeMapLayers = (map, shouldShowDistanceLabels) => {
     source: DISTANCE_LABELS_SOURCE,
     layout: {
       'text-field': ['get', 'distance'],
-      'text-font': ['Open Sans Semibold', 'Arial Unicode MS Bold'],
-      'text-size': 14,
+      'text-font': ['Noto Sans Regular', 'Arial Unicode MS Regular'],
+      // Responsive text size based on zoom level
+      'text-size': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        10, 0,  // Zoom 10: no text (invisible)
+        11, 12, // Zoom 11: small text (district level)
+        12, 14, // Zoom 12: normal text
+        15, 16, // Zoom 15: larger text
+        18, 18  // Zoom 18: largest text
+      ],
       'text-allow-overlap': true,
       'text-ignore-placement': true,
       'symbol-placement': 'point',
       'text-justify': 'center',
       'text-anchor': 'center',
-      'visibility': shouldShowDistanceLabels && map.getZoom() > 8 ? 'visible' : 'none'
+      'visibility': shouldShowDistanceLabels ? 'visible' : 'none'
     },
     paint: {
       'text-color': '#000000',
       'text-halo-width': 3,
       'text-halo-color': 'rgba(255,255,255,0.95)',
-      'text-opacity': 0.9
+      // Responsive opacity - auto show at district level
+      'text-opacity': [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        8, 0,   // Zoom 8: completely hidden
+        9, 0,   // Zoom 9: completely hidden
+        10, 0,  // Zoom 10: completely hidden (city level)
+        11, 0.8, // Zoom 11: show at district level
+        12, 0.9, // Zoom 12+: fully visible
+        18, 0.9  // Zoom 18: fully visible
+      ]
     }
   });
 }; 

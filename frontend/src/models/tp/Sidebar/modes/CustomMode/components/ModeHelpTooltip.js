@@ -5,39 +5,41 @@ const ModeHelpTooltip = ({ onClose }) => {
   return (
     <div className="mode-help-overlay">
       <div className="mode-help-content">
-        <h4>Custom Path Mode Help</h4>
+        <h4>Transport Problem – Custom Mode</h4>
         <button className="close-button" onClick={onClose}>×</button>
+
         <div className="help-text">
-          <p><strong>Description:</strong> In this mode, you can manually create your own TSP tour by choosing the visiting order of all points.</p>
+          <p><strong>What this does:</strong> Build a Transportation Problem instance on the map. You add <em>Supply</em> and <em>Demand</em> points with quantities, then solve it with VAM+MODI using real-road distances.</p>
+
           <p><strong>How to use:</strong></p>
           <ol>
-            <li>Make sure you have set up points and selected a start point in "Setup Points" mode</li>
-            <li>The start point is automatically added as the first point in your path</li>
-            <li>Click on remaining points in the order you want to visit them</li>
-            <li>The map will display your path as you build it, showing connections between points</li>
-            <li>Use "Undo Last Step" if you make a mistake and want to remove the last selected point</li>
-            <li>When all points have been selected, click "Confirm Path" to finalize your tour</li>
-            <li>The system will automatically complete the tour by returning to the start point</li>
+            <li>In the top controls, type a <strong>Quantity</strong> (this becomes the default for new points).</li>
+            <li>Use the toggle to choose <strong>Add: Supply</strong> or <strong>Add: Demand</strong>.</li>
+            <li><strong>Click the map</strong> to place the point. Repeat as needed for both sides.</li>
+            <li>Adjust quantities or delete points in the <strong>Location Points</strong> list if required.</li>
+            <li>When you have at least one Supply and one Demand, click <strong>Calculate</strong>.</li>
           </ol>
-          <p><strong>Key Features:</strong></p>
+
+          <p><strong>What you’ll see:</strong></p>
           <ul>
-            <li><strong>Interactive Path Building:</strong> Create a tour by clicking points in sequence</li>
-            <li><strong>Real-time Distance Calculation:</strong> See the total distance update as you add points</li>
-            <li><strong>Visual Feedback:</strong> Path connections are shown on the map as you build your tour</li>
-            <li><strong>Undo Functionality:</strong> Easily correct mistakes with the undo feature</li>
+            <li><strong>Total Cost</strong> computed from OSM road distances (cost metric: length).</li>
+            <li>An <strong>allocation matrix</strong> showing shipped amounts from each supply to each demand.</li>
+            <li>(Optional) <strong>Routes</strong> for the shipped flows when available.</li>
           </ul>
-          <p><strong>Tips for Creating Efficient Routes:</strong></p>
+
+          <p><strong>Tips:</strong></p>
           <ul>
-            <li>Try to follow the "nearest neighbor" principle - visit the closest unvisited point</li>
-            <li>Avoid crossing paths, as these often indicate inefficient routing</li>
-            <li>Look for natural clusters of points and plan to visit them together</li>
-            <li>Consider the entire shape of your tour - aim for a smooth, circular path when possible</li>
-            <li>Compare your manual solution with the algorithm-generated path to learn optimization techniques</li>
+            <li>Try to keep <strong>total supply ≈ total demand</strong> for realistic scenarios (the solver can auto-balance with a dummy if they differ).</li>
+            <li>Use the toggle to quickly switch between adding Supply and Demand points.</li>
+            <li>You can edit quantities later in the list; re-run <strong>Solve</strong> to update results.</li>
+            <li>Make sure you have map points in the correct area (e.g., Melbourne) for meaningful distances.</li>
           </ul>
+
+          <p className="selection-hint"><em>Need CSVs or auto-generation? Use the “Setup Points” or “Auto Path” tabs.</em></p>
         </div>
       </div>
     </div>
   );
 };
 
-export default ModeHelpTooltip; 
+export default ModeHelpTooltip;

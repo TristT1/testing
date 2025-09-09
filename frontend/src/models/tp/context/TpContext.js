@@ -6,19 +6,13 @@ import {
   usePathManagement
 } from '../Services';
 
-// Create context
 const TpContext = createContext();
-
-// Provide a hook to use the context
 export const useTp = () => {
-  const context = useContext(TpContext);
-  if (!context) {
-    throw new Error('useTp must be used within a TpProvider');
-  }
-  return context;
+  const ctx = useContext(TpContext);
+  if (!ctx) throw new Error('useTp must be used within a TpProvider');
+  return ctx;
 };
 
-// Context provider component
 export const TpProvider = ({ children }) => {
   // Base state
   const [locations, setLocations] = useState([]);
@@ -26,132 +20,73 @@ export const TpProvider = ({ children }) => {
   const [visualizationPath, setVisualizationPath] = useState(null);
   const [showPanel, setShowPanel] = useState(true);
 
-  // Use existing service hooks
-  const { 
-    currentMode, 
-    setCurrentMode,
-    currentModeRef
-  } = useModeSwitching();
+  // ✅ TP add-point controls (available to sidebar + map)
+  const [addPointType, setAddPointType] = useState('supply'); // 'supply' | 'demand'
+  const [defaultQuantity, setDefaultQuantity] = useState(10);
+  const toggleAddPointType = useCallback(
+    () => setAddPointType((t) => (t === 'supply' ? 'demand' : 'supply')),
+    []
+  );
 
-  // Use path management hook with enhanced return values
+  // Mode / paths
+  const { currentMode, setCurrentMode, currentModeRef } = useModeSwitching();
   const {
-    autoPath,
-    setAutoPath,
-    customPath,
-    setCustomPath,
-    prevAutoPathRef,
-    prevCustomPathRef,
-    setPath,
-    saveAutoPath,
-    saveCustomPath
+    autoPath, setAutoPath, customPath, setCustomPath,
+    prevAutoPathRef, prevCustomPathRef, setPath,
+    saveAutoPath, saveCustomPath
   } = usePathManagement(locations);
 
-  // Use map point selection hook with enhanced return values
-  const { 
-    mapPointSelectCallback, 
-    setMapPointSelect,
-    clearMapPointSelect 
-  } = useMapPointSelect();
+  // Map point selection callback
+  const { mapPointSelectCallback, setMapPointSelect, clearMapPointSelect } = useMapPointSelect();
 
-  // Map reference for jump-to-location functionality
+  // Map ref
   const mapRef = useRef(null);
   const [mapReady, setMapReady] = useState(false);
 
-  // Function to jump to a specific location on the map
-  const jumpToLocation = useCallback((latitude, longitude, zoom = 15) => {
-    if (!mapRef.current || !mapRef.current.loaded()) {
-      console.warn('Map is not ready for jumping to location');
-      return;
-    }
-
+  const jumpToLocation = useCallback((lat, lng, zoom = 15) => {
+    if (!mapRef.current || !mapRef.current.loaded()) return;
     try {
-      mapRef.current.flyTo({
-        center: [longitude, latitude],
-        zoom: zoom,
-        duration: 1000, // Animation duration in milliseconds
-        essential: true // This animation is considered essential with respect to prefers-reduced-motion
-      });
-    } catch (error) {
-      console.error('Error jumping to location:', error);
+      mapRef.current.flyTo({ center: [lng, lat], zoom, duration: 1000, essential: true });
+    } catch (e) {
+      console.error('jumpToLocation error:', e);
     }
   }, []);
 
-  // Function to set map reference (to be called from MapComponent)
-  const setMapRef = useCallback((map) => {
-    mapRef.current = map;
+  const setMapRef = useCallback((map) => { mapRef.current = map; }, []);
+
+  // Path visibility
+  const handleUpdateVisiblePath = useCallback((partial) => {
+    if (partial === null) setVisualizationPath(null);
+    else if (Array.isArray(partial) && partial.length > 0) setVisualizationPath(partial);
   }, []);
 
-  // Callback to update visualization path
-  const handleUpdateVisiblePath = useCallback((partialPath) => {
-    if (partialPath === null) {
-      setVisualizationPath(null);
-    } else if (Array.isArray(partialPath) && partialPath.length > 0) {
-      setVisualizationPath(partialPath);
-    }
-  }, []);
-
-  // Callback to clear all paths
   const clearAllPaths = useCallback(() => {
-    setAutoPath([]);
-    setCustomPath([]);
-    setVisualizationPath(null);
+    setAutoPath([]); setCustomPath([]); setVisualizationPath(null);
   }, [setAutoPath, setCustomPath]);
 
-  // Calculate visible paths for current mode
   const visiblePaths = useMemo(() => {
-    // If there's a visualization path and in Auto Path mode, use it
-    if (currentMode === 'Auto Path' && visualizationPath !== null) {
-      return { auto: visualizationPath };
-    }
-    
-    // Otherwise use normal path logic
+    if (currentMode === 'Auto Path' && visualizationPath !== null) return { auto: visualizationPath };
     return getVisiblePaths(currentMode, autoPath, customPath);
   }, [currentMode, autoPath, customPath, visualizationPath]);
 
-  // Value provided to context
-  const contextValue = {
-    // Base state
-    locations,
-    setLocations,
-    startId,
-    setStartId,
-    showPanel,
-    setShowPanel,
-    
-    // Mode management
-    currentMode,
-    setCurrentMode,
-    currentModeRef,
-    
-    // Path management
-    autoPath,
-    setAutoPath,
-    customPath,
-    setCustomPath,
-    prevAutoPathRef,
-    prevCustomPathRef,
-    setPath: (path) => setPath(path, currentMode),
-    saveAutoPath,
-    saveCustomPath,
-    clearAllPaths,
-    visualizationPath,
-    handleUpdateVisiblePath,
-    visiblePaths,
-    
-    // Map interaction
-    mapPointSelectCallback,
-    setMapPointSelect,
-    clearMapPointSelect,
-    jumpToLocation,
-    mapRef,
-    setMapRef,
-    mapReady,
-    setMapReady
+  const value = {
+    // base
+    locations, setLocations, startId, setStartId, showPanel, setShowPanel,
+    // mode
+    currentMode, setCurrentMode, currentModeRef,
+    // TP controls ✅
+    addPointType, setAddPointType, toggleAddPointType,
+    defaultQuantity, setDefaultQuantity,
+    // paths
+    autoPath, setAutoPath, customPath, setCustomPath,
+    prevAutoPathRef, prevCustomPathRef,
+    setPath: (p) => setPath(p, currentMode),
+    saveAutoPath, saveCustomPath, clearAllPaths,
+    visualizationPath, handleUpdateVisiblePath, visiblePaths,
+    // map refs
+    mapPointSelectCallback, setMapPointSelect, clearMapPointSelect,
+    jumpToLocation, mapRef, setMapRef, mapReady, setMapReady
   };
 
-  return (
-    <TpContext.Provider value={contextValue}>
-      {children}
-    </TpContext.Provider>
-  );
-}; 
+  return <TpContext.Provider value={value}>{children}</TpContext.Provider>;
+};

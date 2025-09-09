@@ -34,7 +34,7 @@ const SubmodeSelector = ({
           type="file"
           ref={fileInputRef}
           style={{ display: 'none' }}
-          accept=".json"
+          accept=".json,.geojson,.csv"
           onChange={handleFileChange}
         />
       </div>

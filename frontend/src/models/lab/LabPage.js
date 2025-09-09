@@ -22,7 +22,7 @@
  * @requires ./utils/operations
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import axios from "axios";
 import { API_BASE_URL } from "../../config";
 import GraphVisualizer from "./components/GraphVisualizer/index";
@@ -101,7 +101,7 @@ const LabPage = () => {
    */
   useEffect(() => {
     errorHandling.setupErrorHandling(setError);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /**
    * @effect
@@ -122,7 +122,7 @@ const LabPage = () => {
     };
     
     fetchAlgorithms();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /**
    * @function handleModeChange

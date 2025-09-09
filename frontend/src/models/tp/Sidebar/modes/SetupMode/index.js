@@ -1,77 +1,146 @@
 import React, { useState, useRef } from 'react';
-import LocationList, { LocationType } from '../../LocationList';
+import LocationList from '../../LocationList';
 import ModeHelpTooltip from './components/ModeHelpTooltip';
 import SetupActions from './components/SetupActions';
 import { importLocationsFromCsv } from '../../../Services/DataServices/DataIOService';
+import { TP_OSM_SOLVE_API } from '../../../../../config';
 import { isSetupMode } from '../../../Services';
 import { useTp } from '../../../context/TpContext';
 import '../../styles/modes/setupMode.css';
 
 export default function SetupMode() {
-
   const { 
     locations,
-    startId,
     setLocations,
     setStartId,
     setPath,
     currentModeRef
   } = useTp();
   
-  // Import error message
   const [importError, setImportError] = useState('');
-  // File input reference
   const fileInputRef = useRef(null);
-  // Show help tooltip state
   const [showHelp, setShowHelp] = useState(false);
+
+  // --- Solve states ---
+  const [solveLoading, setSolveLoading] = useState(false);
+  const [solveError, setSolveError] = useState('');
+  const [solveResult, setSolveResult] = useState(null);
+
   
-  // Toggle help tooltip
+  // Use centralized API configuration instead of hardcoded URL
+  // const SOLVE_URL = "http://localhost:8000/api/tp/osm/solve";
+
+
   const toggleHelp = (e) => {
     e.preventDefault();
     setShowHelp(!showHelp);
   };
 
-  // Handle file import click
   const handleImportClick = () => {
-    // Clear previous error
     setImportError('');
-    // Trigger file selection dialog
     if (fileInputRef.current) {
       fileInputRef.current.click();
     }
   };
 
-  // Handle CSV file change/upload
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
     try {
-      // Import location points from CSV
       const importedLocations = await importLocationsFromCsv(file);
-      
-      // Update location list (keep original CSV data including names and numbers)
-      console.log('🔍 SetupMode imported locations:', importedLocations.map(loc => ({
-        id: loc.id,
-        name: loc.name,
-        latitude: loc.latitude,
-        longitude: loc.longitude,
-        tpType: loc.tpType,
-        quantity: loc.quantity
+      // Log what we actually imported to quickly verify tpType/quantity presence
+      console.log('🔍 Imported locations:', importedLocations.map(l => ({
+        name: l.name, tpType: l.tpType, qty: l.quantity, lat: l.latitude, lng: l.longitude
       })));
-      
       setLocations(importedLocations);
-      
-      // Reset start point
       setStartId('');
-      
-      // Reset file input to allow re-uploading the same file
+      // clear previous results if new data loaded
+      setSolveResult(null);
+      setSolveError('');
       e.target.value = '';
     } catch (error) {
       console.error('Failed to import location points:', error);
       setImportError(error.message || 'Failed to import location points');
-      // Reset file input
       e.target.value = '';
+    }
+  };
+
+  // --- Call backend to solve TP over OSM ---
+  const handleSolveClick = async () => {
+    setSolveError('');
+    setSolveResult(null);
+    setSolveLoading(true);
+
+    try {
+      const supplies = locations.filter(l => (l.tpType || '').toLowerCase() === 'supply');
+      const demands  = locations.filter(l => (l.tpType || '').toLowerCase() === 'demand');
+
+      if (supplies.length === 0 || demands.length === 0) {
+        throw new Error('Need at least one Supply and one Demand location');
+      }
+
+      // Use a small bbox so OSMnx work is quick (Melbourne CBD-ish).
+      // Format: [north, south, east, west]
+      const reqBody = {
+        supply_locations: supplies.map(l => ({
+          latitude: l.latitude,
+          longitude: l.longitude,
+          name: l.name
+        })),
+        demand_locations: demands.map(l => ({
+          latitude: l.latitude,
+          longitude: l.longitude,
+          name: l.name
+        })),
+        supply: supplies.map(l => Number(l.quantity || 0)),
+        demand: demands.map(l => Number(l.quantity || 0)),
+        network_config: {
+          bbox: [-37.8100, -37.8290, 144.9800, 144.9500],
+          network_type: "drive"
+        },
+        method: "vam+modi",
+        weight: "length",
+        log: true
+      };
+
+      // Abort after 120s to allow for OSM network processing (increased from 40s)
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 120000);
+
+      const res = await fetch(TP_OSM_SOLVE_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reqBody),
+        signal: controller.signal
+      }).finally(() => clearTimeout(timeoutId));
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || `Request failed with status ${res.status}`);
+      }
+      if (!contentType.includes('application/json')) {
+        const text = await res.text();
+        throw new Error(`Unexpected response (non-JSON). Details: ${text.slice(0, 300)}`);
+      }
+
+      const data = await res.json();
+      setSolveResult(data);
+      console.log('✅ TP OSM Solve Result:', data);
+    } catch (err) {
+      console.error('Solve failed:', err);
+      let msg;
+      if (err?.name === 'AbortError') {
+        msg = 'Request timed out after 2 minutes. OSM network processing may take time. Please try again or check if backend is running.';
+      } else if (err?.message?.includes('user aborted')) {
+        msg = 'Request was aborted. This may be due to network issues or backend not responding. Please check if the backend server is running.';
+      } else {
+        msg = err?.message || 'Failed to solve transportation problem';
+      }
+      setSolveError(msg);
+    } finally {
+      setSolveLoading(false);
     }
   };
 
@@ -91,14 +160,12 @@ export default function SetupMode() {
         <p>Upload a CSV file with Transportation Problem data (format: Number,Type,Quantity,Address,Latitude,Longitude).</p>
       </div>
       
-      {/* Help tooltip */}
       {showHelp && <ModeHelpTooltip onClose={() => setShowHelp(false)} />}
-      
-      {/* CSV Upload Section */}
+
+      {/* CSV Upload + Solve */}
       <div className="csv-upload-section">
         <div className="upload-instructions">
           <h4>CSV File Format</h4>
-          <p>Your CSV file should have the following format:</p>
           <code>Number,Type,Quantity,Address,Latitude,Longitude</code>
           <p>Example:</p>
           <pre>
@@ -109,24 +176,26 @@ export default function SetupMode() {
         </div>
         
         <div className="upload-buttons">
-          <button 
-            type="button" 
-            className="csv-upload-btn"
-            onClick={handleImportClick}
-          >
+          <button type="button" className="csv-upload-btn" onClick={handleImportClick}>
             Upload CSV File
           </button>
           
-          <a 
-            href="/tp-example.csv" 
-            download="tp-example.csv"
-            className="download-example-btn"
-          >
+          <a href="/tp-example.csv" download="tp-example.csv" className="download-example-btn">
             Download Example CSV
           </a>
+
+          <button
+            type="button"
+            className="csv-upload-btn"
+            onClick={handleSolveClick}
+            disabled={solveLoading || locations.length === 0}
+            style={{ marginLeft: '0.5rem' }}
+            title="Solve TP using real-road distances (OSM)"
+          >
+            {solveLoading ? 'Calculating…' : 'Calculate'}
+          </button>
         </div>
         
-        {/* Hidden file input */}
         <input
           type="file"
           ref={fileInputRef}
@@ -135,28 +204,56 @@ export default function SetupMode() {
           onChange={handleFileChange}
         />
       </div>
-      
-      {/* Import error message */}
-      {importError && (
-        <div className="error-message">
-          Import Error: {importError}
+
+      {importError && <div className="error-message">Import Error: {importError}</div>}
+      {solveError && <div className="error-message" style={{ marginTop: '0.5rem' }}>Solve Error: {solveError}</div>}
+
+      {solveResult && (
+        <div className="solve-result-card" style={{ marginTop: '0.75rem' }}>
+          <h4>Transportation Cost Result</h4>
+          <p><strong>Total Cost:</strong> {solveResult.total_cost}</p>
+          <p><strong>Method:</strong> {solveResult.method}</p>
+          <p><strong>Allocations matrix size:</strong> {solveResult.allocations?.length || 0} × {solveResult.allocations?.[0]?.length || 0}</p>
+
+          {/* Show a compact allocations preview */}
+          <details style={{ marginTop: '0.5rem' }}>
+            <summary>View allocations</summary>
+            <pre style={{ whiteSpace: 'pre-wrap' }}>{JSON.stringify(solveResult.allocations, null, 2)}</pre>
+          </details>
+
+          {/* Show routes if backend provided them */}
+          {Array.isArray(solveResult.routes) && solveResult.routes.length > 0 && (
+            <details style={{ marginTop: '0.5rem' }}>
+              <summary>View routes ({solveResult.routes.length})</summary>
+              <pre style={{ whiteSpace: 'pre-wrap' }}>{JSON.stringify(solveResult.routes, null, 2)}</pre>
+            </details>
+          )}
         </div>
       )}
-      
-      {/* Use LocationList component to manage points */}
+
+      {/* Manage points */}
       <LocationList 
         locations={locations}
         mode="Setup Points"
         readOnly={false}
         showActions={true}
         allowDelete={true}
-        onLocationChange={setLocations}
+        onLocationChange={(next) => {
+          setLocations(next);
+          // clear stale results on edits
+          setSolveResult(null);
+          setSolveError('');
+        }}
       />
       
-      {/* Reset and Download buttons */}
+      {/* Reset */}
       <SetupActions 
         locations={locations}
-        setLocations={setLocations}
+        setLocations={(next) => {
+          setLocations(next);
+          setSolveResult(null);
+          setSolveError('');
+        }}
         setStartId={setStartId}
         setPath={setPath}
         currentModeRef={currentModeRef}

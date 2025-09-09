@@ -7,4 +7,5 @@ import './debugPanel.css';
 import './pathDisplay.css';
 
 // Export default to allow for a simple import
-export default {}; 
+const mapStyles = {};
+export default mapStyles; 

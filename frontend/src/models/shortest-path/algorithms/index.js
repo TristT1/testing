@@ -91,10 +91,12 @@ export const validateParameters = (nodes, edges, start, end) => {
   };
 };
 
-export default {
+const algorithmManager = {
   getAvailableAlgorithms,
   getAlgorithm,
   executeAlgorithm,
   validateParameters
 };
+
+export default algorithmManager;
 

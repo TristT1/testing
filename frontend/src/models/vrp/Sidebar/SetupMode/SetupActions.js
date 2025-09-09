@@ -1,16 +1,13 @@
 import React from 'react';
+import ExportDropdown from './ExportDropdown';
+import './styles/exportDropdown.css';
 
-const SetupActions = ({ exportLocationsToJson, locations, handleReset }) => {
+const SetupActions = ({ locations, handleReset }) => {
   if (locations.length === 0) return null;
   
   return (
     <div className="setup-actions">
-      <button 
-        className="download-points-btn"
-        onClick={() => exportLocationsToJson(locations)}
-      >
-        Download Points
-      </button>
+      <ExportDropdown locations={locations} />
       <button 
         className="reset-btn"
         onClick={handleReset}

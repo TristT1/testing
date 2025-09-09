@@ -5,13 +5,29 @@
 
 // Import original data service functionality
 import { 
-  exportLocationsToJson, 
-  importLocationsFromJson 
+  exportLocationsToJson,
+  exportLocationsToCsv,
+  exportLocationsToGeoJson,
+  importLocationsFromJson,
+  importLocationsFromGeoJson,
+  importLocationsFromCsv,
+  importLocationsFromFile,
+  createPathGeoJson,
+  exportPathToGeoJson
 } from './DataIOService';
 
 // Export all data service functionality
 export {
-  // Data import/export service
+  // Data export services
   exportLocationsToJson,
-  importLocationsFromJson
+  exportLocationsToCsv,
+  exportLocationsToGeoJson,
+  // Data import services
+  importLocationsFromJson,
+  importLocationsFromGeoJson,
+  importLocationsFromCsv,
+  importLocationsFromFile,
+  // Path export services
+  createPathGeoJson,
+  exportPathToGeoJson
 }; 

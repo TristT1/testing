@@ -299,7 +299,7 @@ export const smartRefreshManager = {
   /**
    * Clear all cached data
    */
-  clearCache() {
+  clearAllCache() {
     const cacheSize = geoJSONCache.size;
     geoJSONCache.clear();
     dataHashCache.clear();

@@ -99,7 +99,9 @@
 }
 
 .start-badge {
-  background-color: #2196F3;
+  background-color: transparent;
+  color: #2196F3;
+  border: 1px solid #2196F3;
 }
 
 .end-badge {

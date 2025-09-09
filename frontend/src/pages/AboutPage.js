@@ -35,19 +35,19 @@ const AboutPage = () => {
           <h3 className="offerings-title">What We Offer</h3>
           <ul className="offerings-list">
             <li>
-              <a href="#" className="offering-link">
+              <button type="button" className="offering-link">
                 Interactive modules based on real-life logistics problems
-              </a>
+              </button>
             </li>
             <li>
-              <a href="#" className="offering-link">
+              <button type="button" className="offering-link">
                 Easy-to-understand simulations for beginners and experts
-              </a>
+              </button>
             </li>
             <li>
-              <a href="#" className="offering-link">
+              <button type="button" className="offering-link">
                 A platform designed for both self-learning and academic use
-              </a>
+              </button>
             </li>
           </ul>
         </div>
