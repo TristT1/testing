@@ -4,77 +4,64 @@ from .base import TspAlgorithm, calculate_distance
 from ..models import Location
 
 class NearestNeighborAlgorithm(TspAlgorithm):
-    """
-    Nearest Neighbor Algorithm Implementation
-    Starting from the initial point, always choose the nearest unvisited point
-    """
+    """Nearest Neighbor algorithm - greedy approach starting from initial point"""
     
     def solve(self, locations: List[Location], start_id: Optional[str] = None) -> Tuple[List[str], float]:
-        """
-        Solve TSP using Nearest Neighbor algorithm
-        
-        Args:
-            locations: List of locations
-            start_id: Starting point ID (optional)
-            
-        Returns:
-            path_ids: Sequence of path IDs
-            total_distance: Total distance in kilometers
-        """
+        # Handle edge cases
         if len(locations) < 2:
             return [locations[0].id] if locations else [], 0
         
-        # Create ID to location mapping    
-        id_to_location = {loc.id: loc for loc in locations}
+        # TODO: this gets slow with lots of points - maybe optimize later?
+        if len(locations) > 50:
+            print(f"Warning: {len(locations)} points might be slow - consider optimizing!")
         
-        # Determine starting point
-        if start_id and start_id in id_to_location:
-            start_location = id_to_location[start_id]
+        location_map = {loc.id: loc for loc in locations}  # quick lookup dict
+        
+        # Figure out where to start
+        if start_id and start_id in location_map:
+            current_loc = location_map[start_id]
         else:
-            start_location = locations[0]
-            start_id = start_location.id
+            # just use first one if no start specified
+            current_loc = locations[0]
+            start_id = current_loc.id
         
-        # Execute Nearest Neighbor algorithm
         current_id = start_id
         path_ids = [current_id]
-        unvisited_ids = set(id_to_location.keys()) - {current_id}
-        total_distance = 0
+        remaining = set(location_map.keys()) - {current_id}
+        total_dist = 0
         
-        while unvisited_ids:
-            current_location = id_to_location[current_id]
+        # greedy nearest neighbor loop
+        while remaining:
+            curr_pos = location_map[current_id]
             
-            # Find nearest unvisited point
             nearest_id = min(
-                unvisited_ids,
+                remaining,
                 key=lambda loc_id: calculate_distance(
-                    current_location.lat, current_location.lng,
-                    id_to_location[loc_id].lat, id_to_location[loc_id].lng
+                    curr_pos.lat, curr_pos.lng,
+                    location_map[loc_id].lat, location_map[loc_id].lng
                 )
             )
             
-            # Calculate distance and add to total
-            next_location = id_to_location[nearest_id]
-            distance = calculate_distance(
-                current_location.lat, current_location.lng,
-                next_location.lat, next_location.lng
+            next_loc = location_map[nearest_id]
+            dist = calculate_distance(
+                curr_pos.lat, curr_pos.lng,
+                next_loc.lat, next_loc.lng
             )
-            total_distance += distance
+            total_dist += dist
             
-            # Update current position and unvisited set
             current_id = nearest_id
             path_ids.append(current_id)
-            unvisited_ids.remove(current_id)
+            remaining.remove(current_id)
         
-        # If return to start is needed, add the following code
+        # Go back to start point
         if len(path_ids) > 1:
-            # Calculate distance from last point back to start
-            last_location = id_to_location[path_ids[-1]]
-            first_location = id_to_location[path_ids[0]]
-            return_distance = calculate_distance(
-                last_location.lat, last_location.lng,
-                first_location.lat, first_location.lng
+            last_loc = location_map[path_ids[-1]]
+            first_loc = location_map[path_ids[0]]
+            return_dist = calculate_distance(
+                last_loc.lat, last_loc.lng,
+                first_loc.lat, first_loc.lng
             )
-            total_distance += return_distance
-            path_ids.append(path_ids[0])  # Return to start
+            total_dist += return_dist
+            path_ids.append(path_ids[0])
         
-        return path_ids, total_distance 
+        return path_ids, total_dist 

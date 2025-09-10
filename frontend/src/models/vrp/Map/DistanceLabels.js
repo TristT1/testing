@@ -10,54 +10,46 @@ import {
 } from './utils';
 
 
-
-/**
- * Generate distance label features for a single path
- * 
- * @param {Array} path - Array of location IDs representing the path
- * @param {string} pathType - Type of path ('auto' or 'custom')
- * @param {Array} locations - Array of location objects with coordinates
- * @returns {Array} GeoJSON Features array for distance labels
- */
 export const generateDistanceLabels = (path, pathType, locations) => {
   if (!path || path.length < 2) return [];
   
-  const distanceFeatures = [];
+  let features = [];  // shorter name
   
   for (let i = 0; i < path.length - 1; i++) {
-    const currentId = path[i];
-    const nextId = path[i + 1];
+    const curr = path[i];
+    const next = path[i + 1];
     
-    const currentLocation = locations.find(loc => loc.id === currentId);
-    const nextLocation = locations.find(loc => loc.id === nextId);
+    const currLoc = locations.find(loc => loc.id === curr);
+    const nextLoc = locations.find(loc => loc.id === next);
     
-    if (currentLocation && nextLocation && 
-        typeof currentLocation.latitude === 'number' && 
-        typeof currentLocation.longitude === 'number' &&
-        typeof nextLocation.latitude === 'number' && 
-        typeof nextLocation.longitude === 'number' &&
-        !isNaN(currentLocation.latitude) && !isNaN(currentLocation.longitude) &&
-        !isNaN(nextLocation.latitude) && !isNaN(nextLocation.longitude)) {
+    // check if both locations exist and have valid coords
+    if (currLoc && nextLoc && 
+        typeof currLoc.latitude === 'number' && 
+        typeof currLoc.longitude === 'number' &&
+        typeof nextLoc.latitude === 'number' && 
+        typeof nextLoc.longitude === 'number' &&
+        !isNaN(currLoc.latitude) && !isNaN(currLoc.longitude) &&
+        !isNaN(nextLoc.latitude) && !isNaN(nextLoc.longitude)) {
       
-      // Calculate distance between two points
+      // calc distance between points
       const distance = haversineDistance(
-        currentLocation.latitude,
-        currentLocation.longitude,
-        nextLocation.latitude,
-        nextLocation.longitude
+        currLoc.latitude,
+        currLoc.longitude,
+        nextLoc.latitude,
+        nextLoc.longitude
       );
       
-      // Skip zero distance or very small distance (less than 1 meter) path segments
+      // skip tiny distances (less than 1m)
       if (distance < 0.001) continue;
       
-      // Calculate midpoint of two points as label position
+      // get midpoint for label placement
       const midpoint = calculateMidpoint(
-        [currentLocation.longitude, currentLocation.latitude],
-        [nextLocation.longitude, nextLocation.latitude]
+        [currLoc.longitude, currLoc.latitude],
+        [nextLoc.longitude, nextLoc.latitude]
       );
       
-      // Create label feature
-      distanceFeatures.push({
+      // add label feature
+      features.push({
         type: 'Feature',
         geometry: {
           type: 'Point',
@@ -71,18 +63,9 @@ export const generateDistanceLabels = (path, pathType, locations) => {
     }
   }
   
-  return distanceFeatures;
+  return features;
 };
 
-/**
- * Generate distance label features for multi-vehicle paths
- * Handles different formats of path points (objects or string IDs)
- * 
- * @param {Array} vehiclePaths - Array of vehicle path objects
- * @param {string} pathType - Type of path ('auto' or 'custom')
- * @param {Array} locations - Array of location objects with coordinates
- * @returns {Array} GeoJSON Features array for distance labels
- */
 export const generateMultiVehicleDistanceLabels = (vehiclePaths, pathType, locations) => {
   if (!vehiclePaths || !Array.isArray(vehiclePaths) || vehiclePaths.length === 0) {
     return [];
@@ -169,25 +152,9 @@ export const generateMultiVehicleDistanceLabels = (vehiclePaths, pathType, locat
   return distanceFeatures;
 };
 
-// Add throttling to prevent excessive updates
+// Throttle updates so we don't spam the map with redraws
 let updateTimeout = null;
 
-/**
- * Update distance labels on the map
- * Supports both single and multi-vehicle paths for both auto and custom path types
- * 
- * @param {Object} options - Options object
- * @param {Object} options.map - Mapbox map instance
- * @param {boolean} options.mapReady - Flag indicating if map is ready
- * @param {boolean} options.sourcesReady - Flag indicating if sources are ready
- * @param {boolean} options.shouldShowDistanceLabels - Flag for distance labels visibility
- * @param {boolean} options.shouldShowAutoPath - Flag for auto path visibility
- * @param {boolean} options.shouldShowCustomPath - Flag for custom path visibility
- * @param {Array|Object} options.autoPath - Auto path data
- * @param {Array|Object} options.customPath - Custom path data
- * @param {Array} options.locations - Array of location objects
- * @param {Array} [options.vehiclePaths=null] - Vehicle paths for multi-vehicle custom paths
- */
 export const updateDistanceLabels = ({
   map,
   mapReady,
@@ -306,13 +273,6 @@ const updateDistanceLabelsImmediate = ({
   }
 };
 
-/**
- * Set the visibility of the distance labels layer
- * 
- * @param {Object} map - Mapbox map instance
- * @param {boolean} mapReady - Flag indicating if map is ready
- * @param {boolean} shouldShowDistanceLabels - Flag indicating if distance labels should be visible
- */
 export const setDistanceLabelsVisibility = (map, mapReady, shouldShowDistanceLabels) => {
   if (!map || !mapReady) return;
   

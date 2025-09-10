@@ -3,8 +3,6 @@ import { updateLocations } from '../MapMarkers';
 import { updateAutoPath, updateCustomPath, setPathVisibility } from '../PathRenderer';
 import { updateDistanceLabels, setDistanceLabelsVisibility } from '../DistanceLabels';
 import { CITY_ZOOM_THRESHOLD } from '../constants';
-import { smartRefreshManager } from '../../utils/smartRefresh';
-import { mapDebug } from '../../utils/debug';
 
 export const useMapData = ({
   map,
@@ -104,7 +102,7 @@ export const useMapData = ({
 
     // Execute updates with smart refresh manager
     updates.forEach((updateFn, index) => {
-      smartRefreshManager.queueUpdate(updateFn, index);
+      updateFn();
     });
 
   }, [

@@ -5,27 +5,10 @@ from .nearest_neighbor import NearestNeighborAlgorithm
 from ..models import Location
 
 class ClusterFirstRouteSecondAlgorithm(VrpAlgorithm):
-    """
-    Cluster First Route Second Algorithm
-    First divides all locations into vehicle_count clusters, then generates an optimal path for each cluster
-    
-    Each cluster starts from the starting point, can only contain unassigned locations, and can only appear in one path after assignment
-    Goal is to minimize total path distance
-    """
+    """Cluster locations first, then route each cluster."""
     
     def solve(self, locations: List[Location], start_id: Optional[str] = None, vehicle_count: int = 2) -> Tuple[List[List[str]], float]:
-        """
-        Solve VRP problem using Cluster First Route Second algorithm
-        
-        Args:
-            locations: List of locations
-            start_id: Starting point ID (optional)
-            vehicle_count: Number of vehicles
-            
-        Returns:
-            vehicle_paths: List of path ID sequences for each vehicle
-            total_distance: Total distance in kilometers
-        """
+
         if len(locations) < 2:
             return [[locations[0].id]] if locations else [], 0
         
@@ -96,18 +79,7 @@ class ClusterFirstRouteSecondAlgorithm(VrpAlgorithm):
         return vehicle_paths, total_distance
     
     def _improve_paths(self, vehicle_paths: List[List[str]], id_to_location: Dict[str, Location]) -> Tuple[List[List[str]], float]:
-        """
-        Optimize multi-vehicle path assignment
-        Try moving points between different vehicle paths to improve total distance
-        
-        Args:
-            vehicle_paths: Initial list of vehicle paths
-            id_to_location: Mapping from location ID to Location object
-            
-        Returns:
-            improved_paths: Improved list of vehicle paths
-            total_distance: Total distance
-        """
+
         improved = True
         max_iterations = 10
         iterations = 0
@@ -167,16 +139,7 @@ class ClusterFirstRouteSecondAlgorithm(VrpAlgorithm):
         return current_paths, total_distance
     
     def _calculate_total_distance(self, vehicle_paths: List[List[str]], id_to_location: Dict[str, Location]) -> float:
-        """
-        Calculate total distance of multi-vehicle paths
-        
-        Args:
-            vehicle_paths: List of vehicle paths
-            id_to_location: Mapping from location ID to Location object
-            
-        Returns:
-            Total distance
-        """
+
         total_distance = 0
         
         for path in vehicle_paths:

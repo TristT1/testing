@@ -1,22 +1,13 @@
-/**
- * Algorithm Registry
- * 
- * Manages different shortest path algorithm implementations
- * and provides a unified interface for algorithm execution.
- */
+// Shortest path algorithms
 
 import dijkstra from './dijkstra';
 
-/**
- * Available algorithms mapping (fallback for offline mode)
- */
+// Available algorithms
 export const algorithms = {
   dijkstra: {
     name: "Dijkstra's Algorithm",
-    description: 'Finds shortest path in weighted graphs with non-negative weights',
-    implementation: dijkstra,
-    complexity: 'O((V + E) log V)',
-    suitableFor: ['Positive weights', 'Single source', 'Optimal path']
+    description: 'Finds shortest path in graphs',
+    implementation: dijkstra
   }
   // Future algorithms can be added here:
   // bellmanFord: { ... },

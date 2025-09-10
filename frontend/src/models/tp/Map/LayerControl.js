@@ -41,25 +41,25 @@ const LayerControl = ({ map, mapReady, currentMode }) => {
   const layers = [
     {
       key: 'autoPath',
-      label: '🤖 Auto Path',
+      label: 'Auto Path',
       description: 'Algorithm-generated optimal path',
       isModeDisabled: isLayerDisabledForMode('autoPath')
     },
     {
       key: 'customPath',
-      label: '✍️ Custom Path',
+      label: 'Custom Path',
       description: 'User manually edited path',
       isModeDisabled: isLayerDisabledForMode('customPath')
     },
     {
       key: 'locationPoints',
-      label: '📍 Location Points',
+      label: 'Location Points',
       description: 'Location markers and numbers',
       isModeDisabled: isLayerDisabledForMode('locationPoints')
     },
     {
       key: 'distanceLabels',
-      label: '📏 Distance Labels',
+      label: 'Distance Labels',
       description: distanceLabelsAutoHide?.shouldAutoHide 
         ? `Path segment distance info (force hidden at city level)`
         : 'Path segment distance information',
@@ -69,7 +69,7 @@ const LayerControl = ({ map, mapReady, currentMode }) => {
     },
     {
       key: 'roadNetwork',
-      label: '🛣️ Road Network',
+      label: 'Road Network',
       description: 'OpenStreetMap road network data',
       isModeDisabled: false // Road network is available in all modes
     }

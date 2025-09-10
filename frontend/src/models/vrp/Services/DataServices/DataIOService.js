@@ -1,7 +1,4 @@
-/**
- * Data Import/Export Service
- * Handles functionality related to data file import/export
- */
+// VRP data import/export functions
 import { v4 as uuidv4 } from 'uuid';
 
 // To avoid circular imports, directly define LocationType constant
@@ -12,30 +9,26 @@ const LocationType = {
   WAYPOINT: 'waypoint'
 };
 
-/**
- * Export path point data as JSON file and download
- * @param {Array} locations - Array of location points
- * @param {string} filename - Filename, defaults to "locations.json"
- */
+
 export const exportLocationsToJson = (locations, filename = "locations.json") => {
   try {
-    // Format data for future import
-    const exportData = {
+    // Setup export data
+    const data_to_export = {
       locations: locations.map(loc => ({
         id: loc.id,
         name: loc.name,
         latitude: loc.latitude,
         longitude: loc.longitude,
-        type: loc.type // Include point type information
+        type: loc.type // keep the point type
       })),
       exportTime: new Date().toISOString()
     };
     
     // Convert to JSON string
-    const jsonString = JSON.stringify(exportData, null, 2);
+    const json_str = JSON.stringify(data_to_export, null, 2);
     
     // Create Blob object
-    const blob = new Blob([jsonString], { type: "application/json" });
+    const blob = new Blob([json_str], { type: "application/json" });
     
     // Create download link
     const url = URL.createObjectURL(blob);
@@ -43,7 +36,7 @@ export const exportLocationsToJson = (locations, filename = "locations.json") =>
     link.href = url;
     link.download = filename;
     
-    // Add to DOM, trigger download, then remove
+    // Trigger download
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -58,11 +51,6 @@ export const exportLocationsToJson = (locations, filename = "locations.json") =>
   }
 };
 
-/**
- * Export locations as CSV file and download
- * @param {Array} locations - Array of location points
- * @param {string} filename - Filename, defaults to "locations.csv"
- */
 export const exportLocationsToCsv = (locations, filename = "locations.csv") => {
   try {
     // Create CSV header
@@ -71,7 +59,7 @@ export const exportLocationsToCsv = (locations, filename = "locations.csv") => {
       headers.join(','),
       ...locations.map(loc => [
         loc.id,
-        `"${loc.name}"`, // Wrap name in quotes to handle commas
+        `"${loc.name}"`, // quotes for commas
         loc.latitude,
         loc.longitude,
         loc.type
@@ -87,7 +75,7 @@ export const exportLocationsToCsv = (locations, filename = "locations.csv") => {
     link.href = url;
     link.download = filename;
     
-    // Add to DOM, trigger download, then remove
+    // Trigger download
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -102,11 +90,6 @@ export const exportLocationsToCsv = (locations, filename = "locations.csv") => {
   }
 };
 
-/**
- * Export locations as GeoJSON file and download
- * @param {Array} locations - Array of location points
- * @param {string} filename - Filename, defaults to "locations.geojson"
- */
 export const exportLocationsToGeoJson = (locations, filename = "locations.geojson") => {
   try {
     // Create GeoJSON FeatureCollection
@@ -146,7 +129,7 @@ export const exportLocationsToGeoJson = (locations, filename = "locations.geojso
     link.href = url;
     link.download = filename;
     
-    // Add to DOM, trigger download, then remove
+    // Trigger download
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -161,11 +144,6 @@ export const exportLocationsToGeoJson = (locations, filename = "locations.geojso
   }
 };
 
-/**
- * Import path point data from JSON file
- * @param {File} file - Uploaded JSON file
- * @returns {Promise<Array>} - Parsed array of location points
- */
 export const importLocationsFromJson = (file) => {
   return new Promise((resolve, reject) => {
     try {
@@ -215,11 +193,7 @@ export const importLocationsFromJson = (file) => {
   });
 };
 
-/**
- * Import locations from GeoJSON file
- * @param {File} file - Uploaded GeoJSON file
- * @returns {Promise<Array>} - Parsed array of location points
- */
+
 export const importLocationsFromGeoJson = (file) => {
   return new Promise((resolve, reject) => {
     try {
@@ -301,11 +275,6 @@ export const importLocationsFromGeoJson = (file) => {
   });
 };
 
-/**
- * Import locations from CSV file
- * @param {File} file - Uploaded CSV file
- * @returns {Promise<Array>} - Parsed array of location points
- */
 export const importLocationsFromCsv = (file) => {
   return new Promise((resolve, reject) => {
     try {
@@ -396,11 +365,6 @@ export const importLocationsFromCsv = (file) => {
   });
 };
 
-/**
- * Detect file format and import accordingly
- * @param {File} file - Uploaded file
- * @returns {Promise<Array>} - Parsed array of location points
- */
 export const importLocationsFromFile = (file) => {
   const fileName = file.name.toLowerCase();
   const fileType = file.type.toLowerCase();
@@ -417,13 +381,6 @@ export const importLocationsFromFile = (file) => {
   }
 };
 
-/**
- * Create GeoJSON format data for path
- * @param {Array} path - Array of path IDs
- * @param {Array} locations - Array of location points
- * @param {Array} vehiclePaths - Vehicle path data, optional
- * @returns {Object} Path data in GeoJSON format
- */
 export const createPathGeoJson = (path, locations, vehiclePaths = null) => {
   try {
     // Standard GeoJSON format structure
@@ -527,23 +484,16 @@ export const createPathGeoJson = (path, locations, vehiclePaths = null) => {
   }
 };
 
-/**
- * Export path data as GeoJSON file and download
- * @param {Array} path - Array of path IDs
- * @param {Array} locations - Array of location points
- * @param {Array} vehiclePaths - Vehicle path data, optional
- * @param {string} filename - Filename, defaults to "path.geojson"
- */
 export const exportPathToGeoJson = (path, locations, vehiclePaths = null, filename = "path.geojson") => {
   try {
     // Create GeoJSON format path data
     const geojson = createPathGeoJson(path, locations, vehiclePaths);
     
     // Convert to JSON string
-    const jsonString = JSON.stringify(geojson, null, 2);
+    const json_str = JSON.stringify(geojson, null, 2);
     
     // Create Blob object
-    const blob = new Blob([jsonString], { type: "application/json" });
+    const blob = new Blob([json_str], { type: "application/json" });
     
     // Create download link
     const url = URL.createObjectURL(blob);
@@ -551,7 +501,7 @@ export const exportPathToGeoJson = (path, locations, vehiclePaths = null, filena
     link.href = url;
     link.download = filename;
     
-    // Add to DOM, trigger download, then remove
+    // Trigger download
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

@@ -4,57 +4,21 @@ import numpy as np
 from ..models import Location
 
 class TspAlgorithm(ABC):
-    """
-    TSP Algorithm Base Class
-    All TSP solving algorithms should inherit from this class
-    """
+    """Base class for TSP algorithms."""
     @abstractmethod
     def solve(self, locations: List[Location], start_id: Optional[str] = None) -> Tuple[List[str], float]:
-        """
-        Solve TSP problem
-        
-        Args:
-            locations: List of locations
-            start_id: Starting point ID (optional)
-            
-        Returns:
-            path_ids: Sequence of path IDs
-            total_distance: Total distance in kilometers
-        """
+        """Solve TSP and return path IDs and total distance."""
         pass
 
 class VrpAlgorithm(ABC):
-    """
-    VRP Algorithm Base Class
-    All VRP solving algorithms (multi-vehicle routing problem) should inherit from this class
-    """
+    """Base class for VRP algorithms"""
     @abstractmethod
     def solve(self, locations: List[Location], start_id: Optional[str] = None, vehicle_count: int = 2) -> Tuple[List[List[str]], float]:
-        """
-        Solve VRP problem
-        
-        Args:
-            locations: List of locations
-            start_id: Starting point ID (optional)
-            vehicle_count: Number of vehicles
-            
-        Returns:
-            vehicle_paths: List of path ID sequences for each vehicle
-            total_distance: Total distance in kilometers
-        """
+        """Solve VRP and return vehicle paths + total distance"""
         pass
 
 def calculate_distance(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
-    """
-    Calculate distance between two points (Haversine distance)
-    
-    Args:
-        lat1, lng1: Latitude and longitude of first point
-        lat2, lng2: Latitude and longitude of second point
-        
-    Returns:
-        Distance in kilometers
-    """
+    """Calculate distance between two points using Haversine formula"""
     # Convert to radians
     lat1_rad = np.radians(lat1)
     lng1_rad = np.radians(lng1)
@@ -73,17 +37,7 @@ def calculate_distance(lat1: float, lng1: float, lat2: float, lng2: float) -> fl
     return c * r
 
 def create_geojson_path(locations: List[Location], path_ids: Union[List[str], List[List[str]]]) -> Dict:
-    """
-    Create GeoJSON format path from path IDs
-    Supports both single path and multi-vehicle paths
-    
-    Args:
-        locations: List of locations
-        path_ids: Path ID sequence or list of path ID sequences
-        
-    Returns:
-        GeoJSON object
-    """
+    """Create GeoJSON from path IDs - handles single or multi-vehicle paths"""
     # Create ID to location mapping
     id_to_location = {loc.id: loc for loc in locations}
     

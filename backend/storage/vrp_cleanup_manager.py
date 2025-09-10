@@ -1,11 +1,4 @@
-"""
-VRP Path Auto Cleanup Manager
-
-Manages automatic cleanup of VRP paths:
-- Time limit: Paths older than 24 hours are automatically cleaned
-- Quantity limit: Maximum 20 paths per type
-- Smart cleanup: Priority given to cleaning oldest paths
-"""
+# VRP cleanup manager - keeps storage from getting too messy
 
 from datetime import datetime, timedelta
 from typing import Dict, List, Any
@@ -22,9 +15,6 @@ class VrpCleanupManager:
     def cleanup_expired_routes(cls) -> Dict[str, Any]:
         """
         Clean up expired paths
-        
-        Returns:
-            Cleanup result statistics
         """
         try:
             print("🧹 Starting VRP path auto cleanup...")
@@ -65,12 +55,6 @@ class VrpCleanupManager:
     def _cleanup_paths_by_type(cls, path_type: str) -> int:
         """
         Clean up paths by type
-        
-        Args:
-            path_type: Path type ("auto" or "custom")
-            
-        Returns:
-            Number of cleaned paths
         """
         try:
             # Get all paths
@@ -122,14 +106,6 @@ class VrpCleanupManager:
     def _delete_path_and_update_index(cls, path_id: str, group_id: str, path_type: str) -> bool:
         """
         Delete path and update index
-        
-        Args:
-            path_id: Path ID
-            group_id: Group ID  
-            path_type: Path type
-            
-        Returns:
-            Whether deletion was successful
         """
         try:
             # Delete paths in group (this will delete both path files and group index)
@@ -144,9 +120,6 @@ class VrpCleanupManager:
     def get_cleanup_status(cls) -> Dict[str, Any]:
         """
         Get cleanup status and statistics
-        
-        Returns:
-            Cleanup status information
         """
         try:
             # Get current path statistics
@@ -202,9 +175,6 @@ class VrpCleanupManager:
     def force_cleanup_all(cls) -> Dict[str, Any]:
         """
         Force cleanup of all paths (dangerous operation, only for testing or reset)
-        
-        Returns:
-            Cleanup result
         """
         try:
             print("⚠️ Force cleanup of all VRP paths...")

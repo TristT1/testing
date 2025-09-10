@@ -1,7 +1,4 @@
-/**
- * VRP Service Module Unified Export
- * Exports all functionality from various specialized service modules
- */
+// VRP services export
 
 // Import various service modules
 import * as DataServices from './DataServices';

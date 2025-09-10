@@ -1,19 +1,8 @@
-/**
- * TSP Utility Service  
- * Provides core utility functions for TSP operations
- * NOTE: Session storage functionality has been removed - TSP now uses pure memory state
- */
+// TSP utility functions
 import axios from 'axios';
 import { TSP_SAVE_CUSTOM_PATH } from '../../../../config';
 
-/**
- * Haversine formula to calculate distance between two points on Earth
- * @param {number} lat1 - Latitude of first point
- * @param {number} lon1 - Longitude of first point 
- * @param {number} lat2 - Latitude of second point
- * @param {number} lon2 - Longitude of second point
- * @returns {number} Distance in kilometers
- */
+// Calculate distance between two points
 const haversineDistance = (lat1, lon1, lat2, lon2) => {
   const R = 6371; // Earth's radius in kilometers
   const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -29,12 +18,7 @@ const haversineDistance = (lat1, lon1, lat2, lon2) => {
   return d;
 };
 
-/**
- * Calculate path distance based on Haversine formula
- * @param {Array} path - Path ID sequence
- * @param {Array} locations - Array of location objects
- * @returns {number} - Total distance in kilometers
- */
+// Calculate total path distance
 export const calculatePathDistance = (path, locations) => {
   if (!path || !locations || path.length < 2) return 0;
   
@@ -55,28 +39,19 @@ export const calculatePathDistance = (path, locations) => {
   return totalDistance;
 };
 
-/**
- * Save custom path to permanent storage
- * @param {Array} path - Path ID sequence
- * @param {number} distance - Path distance
- * @returns {Object} - Saved path data
- */
+// Save custom path
 export const saveCustomPathToPermanent = async (path, distance) => {
-  try {
-    const requestData = {
-      path: path,
-      distance: distance
-    };
-    const response = await axios.post(TSP_SAVE_CUSTOM_PATH, requestData);
-    
-    if (response.data.success) {
-      return response.data.data;
-    } else {
-      console.error('Save custom path API returned error:', response.data.error);
-      throw new Error(response.data.error || 'Error saving custom path');
-    }
-  } catch (error) {
-    console.error('Error calling save custom path API:', error);
-    throw error;
+  const requestData = { path, distance };
+  
+  console.log('TSP-API', 'Sending request to:', TSP_SAVE_CUSTOM_PATH);
+  console.log('TSP-API', 'Request data:', requestData);
+  
+  const response = await axios.post(TSP_SAVE_CUSTOM_PATH, requestData);
+  
+  if (!response.data.success) {
+    console.error('TSP path save failed:', response.data.error);
+    throw new Error(response.data.error || 'Custom path save failed');
   }
+  
+  return response.data.data;
 }; 

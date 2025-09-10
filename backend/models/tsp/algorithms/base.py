@@ -4,36 +4,14 @@ import numpy as np
 from ..models import Location
 
 class TspAlgorithm(ABC):
-    """
-    TSP Algorithm Base Class
-    All TSP solving algorithms should inherit from this class
-    """
+    """Base class for TSP algorithms."""
     @abstractmethod
     def solve(self, locations: List[Location], start_id: Optional[str] = None) -> Tuple[List[str], float]:
-        """
-        Solve TSP problem
-        
-        Args:
-            locations: List of locations
-            start_id: Starting point ID (optional)
-            
-        Returns:
-            path_ids: Sequence of path IDs
-            total_distance: Total distance in kilometers
-        """
+        """Solve TSP and return path IDs and distance."""
         pass
 
 def calculate_distance(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
-    """
-    Calculate distance between two points (Haversine distance)
-    
-    Args:
-        lat1, lng1: Latitude and longitude of first point
-        lat2, lng2: Latitude and longitude of second point
-        
-    Returns:
-        Distance in kilometers
-    """
+    """Calculate distance between two points using Haversine formula."""
     # Convert to radians
     lat1_rad = np.radians(lat1)
     lng1_rad = np.radians(lng1)
@@ -54,13 +32,6 @@ def calculate_distance(lat1: float, lng1: float, lat2: float, lng2: float) -> fl
 def create_geojson_path(locations: List[Location], path_ids: List[str]) -> Dict:
     """
     Create GeoJSON format path from path IDs
-    
-    Args:
-        locations: List of locations
-        path_ids: Sequence of path IDs
-        
-    Returns:
-        GeoJSON object
     """
     # Create ID to location mapping
     id_to_location = {loc.id: loc for loc in locations}

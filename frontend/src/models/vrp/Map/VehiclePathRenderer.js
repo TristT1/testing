@@ -2,31 +2,9 @@ import { UNFINISHED_PATH_SOURCE } from './constants';
 import { safeSetSourceData } from './utils';
 import { globalColorManager } from '../utils/ColorManager';
 
-/**
- * Unified Vehicle Path Renderer
- * 
- * Clear responsibility: Only handles vehicle path visualization
- * Supported states: Completed paths + Unfinished paths
- * 
- * Replaces original:
- * - UnfinishedPathRenderer.js (functionality merged)
- * - CustomPathRenderer.js (functionality merged)
- */
+// Vehicle path renderer - handles both complete and unfinished paths
 
-/**
- * Update vehicle path data
- * 
- * @param {Object} params - Parameter object
- * @param {Object} params.map - Mapbox map instance
- * @param {boolean} params.mapReady - Whether map is ready
- * @param {boolean} params.sourcesReady - Whether data sources are ready
- * @param {Array} params.vehiclePaths - Vehicle paths array
- * @param {Array} params.locations - Location points array
- * @param {number} params.selectedVehicleIndex - Currently selected vehicle index
- * @param {boolean} params.shouldShowPath - Whether to show paths
- * @param {boolean} params.pathComplete - Whether paths are complete
- * @param {boolean} params.forceRefresh - Whether to force refresh
- */
+// Update vehicle paths on map
 export const updateVehiclePaths = ({
   map,
   mapReady,

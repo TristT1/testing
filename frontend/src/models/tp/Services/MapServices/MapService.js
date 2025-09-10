@@ -3,13 +3,6 @@
  * Handles pure logic functionality related to map display and path visualization
  */
 
-/**
- * Calculate which paths should be displayed based on current mode
- * @param {string} currentMode - Current mode
- * @param {Array} autoPath - Auto path array
- * @param {Array} customPath - Custom path array
- * @returns {Object} Object containing paths to display
- */
 export const getVisiblePaths = (currentMode, autoPath, customPath) => {
   if (currentMode === 'Compare Paths') {
     // Compare mode shows both paths, but only confirmed custom paths
@@ -33,53 +26,24 @@ export const getVisiblePaths = (currentMode, autoPath, customPath) => {
   return {};
 };
 
-/**
- * Determine if auto path should be displayed
- * @param {string} currentMode - Current mode
- * @returns {boolean} Whether to show auto path
- */
 export const shouldShowAutoPath = (currentMode) => {
   return currentMode === 'Auto Path' || currentMode === 'Compare Paths';
 };
 
-/**
- * Determine if custom path should be displayed
- * @param {string} currentMode - Current mode
- * @returns {boolean} Whether to show custom path
- */
 export const shouldShowCustomPath = (currentMode) => {
   return currentMode === 'Custom Path' || currentMode === 'Compare Paths';
 };
 
-/**
- * Determine if distance labels should be displayed
- * @param {string} currentMode - Current mode
- * @returns {boolean} Whether to show distance labels
- */
 export const shouldShowDistanceLabels = (currentMode) => {
   return currentMode === 'Compare Paths' || currentMode === 'Custom Path' || currentMode === 'Auto Path';
 };
 
-/**
- * Check if there are paths to display
- * @param {boolean} shouldShowAutoPath - Whether to show auto path
- * @param {boolean} shouldShowCustomPath - Whether to show custom path
- * @param {Array} autoPath - Auto path array
- * @param {Array} customPath - Custom path array
- * @returns {Object} Object containing path display status
- */
 export const hasPathsToShow = (shouldShowAutoPath, shouldShowCustomPath, autoPath, customPath) => {
   const hasAutoPaths = shouldShowAutoPath && autoPath && autoPath.length > 1;
   const hasCustomPaths = shouldShowCustomPath && customPath && customPath.length > 1;
   return { hasAutoPaths, hasCustomPaths };
 };
 
-/**
- * Get map container style class name
- * @param {string} currentMode - Current mode
- * @param {string} setupSubmode - Setup submode
- * @returns {string} Map container CSS class name
- */
 export const getMapContainerClassName = (currentMode, setupSubmode) => {
   let className = "map-container";
   

@@ -1,7 +1,4 @@
-/**
- * Mode Service
- * Handles operations related to mode switching and mode-specific functionality
- */
+// TSP mode switching utilities
 import { useState, useCallback, useEffect, useRef } from 'react';
 
 // Mode constants
@@ -18,16 +15,6 @@ export const SETUP_SUBMODES = {
   MANUAL: 'Manual Input'  // Add points by manually entering coordinates
 };
 
-/**
- * Hook for managing mode switching state and functions
- * @returns {Object} Mode state and control functions
- * @property {string} currentMode - Current active mode
- * @property {Function} setCurrentMode - Mode setter function
- * @property {import('react').MutableRefObject<string>} currentModeRef - Ref to current mode
- * @property {string} setupSubmode - Current setup submode
- * @property {Function} setSetupSubmode - Setup submode setter
- * @property {Function} handleSubmodeSwitching - Submode switching handler
- */
 export const useModeSwitching = () => {
   const [currentMode, setCurrentMode] = useState(MODES[0]);
   const [setupSubmode, setSetupSubmode] = useState(SETUP_SUBMODES.MAP);
@@ -55,17 +42,7 @@ export const useModeSwitching = () => {
   };
 };
 
-/**
- * Get the name of the current active mode
- * @param {string} currentMode - Current mode value
- * @returns {string} Active mode name or default mode
- */
 export const getActiveModeName = (currentMode) => currentMode || MODES[0];
-
-/**
- * Mode check functions
- * These functions determine if a given mode matches a specific mode type
- */
 export const isAutoMode = (mode) => mode === MODES[2];
 export const isCustomMode = (mode) => mode === MODES[1];
 export const isSetupMode = (mode) => mode === MODES[0];

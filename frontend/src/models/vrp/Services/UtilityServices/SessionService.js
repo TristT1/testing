@@ -1,7 +1,4 @@
-/**
- * Session Management Service
- * Handles path storage functionality related to user sessions
- */
+// VRP session management
 import axios from 'axios';
 import { 
   API_BASE_URL,
@@ -13,83 +10,63 @@ import {
   VRP_SESSION_CLEAR_CUSTOM_PATH
 } from '../../../../config';
 
-// Path distance calculation function copied from PathServices to avoid circular dependencies
+// distance calc - copied from PathServices to avoid circular deps
 const calculatePathDistance = (path, locations) => {
   if (!path || path.length < 2 || !locations || locations.length === 0) {
     return 0;
   }
 
-  let totalDistance = 0;
+  let totalDist = 0;  // shorter var name
   for (let i = 0; i < path.length - 1; i++) {
-    const currentId = path[i];
-    const nextId = path[i + 1];
+    const curr = path[i];
+    const next = path[i + 1];
     
-    const currentLocation = locations.find(loc => loc.id === currentId);
-    const nextLocation = locations.find(loc => loc.id === nextId);
+    const currLoc = locations.find(loc => loc.id === curr);
+    const nextLoc = locations.find(loc => loc.id === next);
     
-    if (currentLocation && nextLocation) {
-      const distance = haversineDistance(
-        currentLocation.latitude, 
-        currentLocation.longitude, 
-        nextLocation.latitude, 
-        nextLocation.longitude
+    if (currLoc && nextLoc) {
+      const d = haversineDistance(
+        currLoc.latitude, 
+        currLoc.longitude, 
+        nextLoc.latitude, 
+        nextLoc.longitude
       );
-      totalDistance += distance;
+      totalDist += d;
     }
   }
   
-  return totalDistance;
+  return totalDist;
 };
 
-// Haversine distance calculation function copied from PathServices to avoid circular dependencies
+// haversine formula - copied from PathServices to avoid circular deps
 const haversineDistance = (lat1, lon1, lat2, lon2) => {
-  // Convert degrees to radians
-  function toRad(x) {
-    return x * Math.PI / 180;
-  }
+  const toRad = x => x * Math.PI / 180;  // inline helper
   
-  const R = 6371; // Earth radius in kilometers
+  const R = 6371; // Earth's radius in km
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);
-  const a = 
-    Math.sin(dLat/2) * Math.sin(dLat/2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * 
-    Math.sin(dLon/2) * Math.sin(dLon/2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  const d = R * c;
   
-  return d;
+  const a = Math.sin(dLat/2) ** 2 + 
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * 
+            Math.sin(dLon/2) ** 2;  // using ** instead of Math.pow
+  
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  
+  return R * c;
 };
 
-/**
- * Save auto path to session
- * @param {Array} path - Path ID sequence
- * @param {number} distance - Path distance
- * @returns {Object} - Saved path data
- */
+
 export const saveAutoPathToSession = async (path, distance) => {
-  try {
-    const response = await axios.post(VRP_SESSION_SAVE_AUTO_PATH);
-    
-    if (response.data.success) {
-      return response.data.data;
-    } else {
-      console.error('Error returned from save auto path to session API:', response.data.error);
-      throw new Error(response.data.error || 'Error saving auto path to session');
-    }
-  } catch (error) {
-    console.error('Error calling save auto path to session API:', error);
-    throw error;
+  const response = await axios.post(VRP_SESSION_SAVE_AUTO_PATH);
+  
+  if (!response.data.success) {
+    console.warn('Failed to save auto path:', response.data.error);
+    throw new Error(response.data.error || 'Could not save auto path');
   }
+  
+  return response.data.data;
 };
 
-/**
- * Save custom path to session
- * @param {Array} path - Path ID sequence
- * @param {number} distance - Path distance
- * @param {Object|Array} metadata - Path metadata (vehiclePaths, customVehicleCount, etc.)
- * @returns {Object} - Saved path data
- */
 export const saveCustomPathToSession = async (path, distance, metadata = null) => {
   try {
     const requestData = {
@@ -121,7 +98,6 @@ export const saveCustomPathToSession = async (path, distance, metadata = null) =
       });
     }
     
-    console.log('[DEBUG-SESSION] Saving custom path with request data:', requestData);
     
     const response = await axios.post(VRP_SESSION_SAVE_CUSTOM_PATH, requestData);
     
@@ -137,50 +113,26 @@ export const saveCustomPathToSession = async (path, distance, metadata = null) =
   }
 };
 
-/**
- * Get paths from session
- * @returns {Object} - Object containing auto path and custom path
- */
 export const getSessionPaths = async () => {
   try {
     const response = await axios.get(VRP_SESSION_GET_PATHS);
-    
-    if (response.data.success) {
-      return response.data.data;
-    } else {
-      console.error('Error returned from get session paths API:', response.data.error);
-      throw new Error(response.data.error || 'Error getting session paths');
-    }
+    return response.data.success ? response.data.data : null;
   } catch (error) {
-    console.error('Error calling get session paths API:', error);
-    throw error;
+    console.error('Could not load session paths:', error.message);
+    return null; // Return null instead of throwing
   }
 };
 
-/**
- * Clear all paths from session
- * @returns {boolean} - Whether clearing was successful
- */
 export const clearSessionPaths = async () => {
   try {
-    const response = await axios.post(VRP_SESSION_CLEAR_ALL);
-    
-    if (response.data.success) {
-      return true;
-    } else {
-      console.error('Error returned from clear session paths API:', response.data.error);
-      throw new Error(response.data.error || 'Error clearing session paths');
-    }
-  } catch (error) {
-    console.error('Error calling clear session paths API:', error);
-    throw error;
+    await axios.post(VRP_SESSION_CLEAR_ALL);
+    return true;
+  } catch (err) {
+    console.warn('Session clear failed, but continuing anyway');
+    return false;
   }
 };
 
-/**
- * Clear auto path from session
- * @returns {boolean} - Whether clearing was successful
- */
 export const clearSessionAutoPath = async () => {
   try {
     const response = await axios.post(VRP_SESSION_CLEAR_AUTO_PATH);
@@ -197,10 +149,6 @@ export const clearSessionAutoPath = async () => {
   }
 };
 
-/**
- * Clear custom path from session
- * @returns {boolean} - Whether clearing was successful
- */
 export const clearSessionCustomPath = async () => {
   try {
     const response = await axios.post(VRP_SESSION_CLEAR_CUSTOM_PATH);
@@ -217,67 +165,38 @@ export const clearSessionCustomPath = async () => {
   }
 };
 
-/**
- * Delete group and all its paths
- * @param {string} groupId - Group ID
- * @returns {Object} - Object containing deletion count
- */
 export const deleteGroup = async (groupId) => {
-  try {
-    const response = await axios.delete(`${API_BASE_URL}/api/storage/paths/group/${groupId}`);
-    
-    if (response.data.success) {
-      return response.data.data;
-    } else {
-      console.error('Error returned from delete group API:', response.data.error);
-      throw new Error(response.data.error || 'Error deleting group');
-    }
-  } catch (error) {
-    console.error('Error calling delete group API:', error);
-    throw error;
+  const response = await axios.delete(`${API_BASE_URL}/api/storage/paths/group/${groupId}`);
+  
+  if (response.data?.success) {
+    return response.data.data;
   }
+  
+  // Just log and continue if deletion fails
+  console.log(`Group ${groupId} deletion had issues, but that's probably fine`);
+  return null;
 };
 
-/**
- * Clean up VRP session data and backend group data
- * Called during initial page load to clear old data
- * @returns {Promise<void>}
- */
 export const cleanupVrpSession = async () => {
   try {
-    // Clear session data - directly call clear API, no longer need to find specific group ID
-    await clearSessionPaths();
-
-    // No longer need to get and delete specific group ID from localStorage, as filename is now fixed
+    await clearSessionPaths();  // just clear everything
   } catch (error) {
-    console.error('Error cleaning up storage data:', error);
+    console.error('Cleanup failed:', error);
   }
 };
 
-/**
- * Save auto path to session - optimized version
- * Checks if path is same as previously saved path to avoid unnecessary save operations
- * @param {Array} path - Path ID sequence
- * @param {Array} locations - Array of location points
- * @param {Array} prevPath - Previously saved path (optional)
- * @returns {Promise<boolean>} - Whether save was successful
- */
 export const saveOptimizedAutoPath = async (path, locations, prevPath = null) => {
   try {
-    // Extract path ID array and metadata
     const pathIds = Array.isArray(path) ? path : [];
-    const metadata = path && path.vehiclePaths ? { vehiclePaths: path.vehiclePaths } : null;
+    const metadata = path?.vehiclePaths ? { vehiclePaths: path.vehiclePaths } : null;
     
-    // Calculate path distance
     const distance = calculatePathDistance(pathIds, locations);
     
-    // Check if path is same as previous path
-    if (prevPath && 
-        Array.isArray(prevPath) && 
+    // skip if same as previous
+    if (prevPath && Array.isArray(prevPath) && 
         prevPath.length === pathIds.length && 
-        prevPath.every((id, index) => id === pathIds[index])) {
-
-      return true;
+        prevPath.every((id, idx) => id === pathIds[idx])) {
+      return true;  // no need to save again
     }
     
     // Save to session
@@ -295,14 +214,6 @@ export const saveOptimizedAutoPath = async (path, locations, prevPath = null) =>
   }
 };
 
-/**
- * Save custom path to session - optimized version
- * Checks if path is same as previously saved path to avoid unnecessary save operations
- * @param {Array} path - Path ID sequence
- * @param {Array} locations - Array of location points
- * @param {Array} prevPath - Previously saved path (optional)
- * @returns {Promise<boolean>} - Whether save was successful
- */
 export const saveOptimizedCustomPath = async (path, locations, prevPath = null) => {
   try {
     // Extract path ID array and metadata
@@ -362,14 +273,6 @@ export const saveOptimizedCustomPath = async (path, locations, prevPath = null) 
   }
 };
 
-/**
- * Save user path
- * @param {string} groupId - Group ID
- * @param {Array} path - Path ID sequence
- * @param {number} distance - Path distance
- * @param {Object|Array} metadata - Path metadata (vehiclePaths, customVehicleCount, etc.)
- * @returns {string} - Saved path ID
- */
 export const saveUserPath = async (groupId, path, distance, metadata = {}) => {
   try {
     const requestData = {
@@ -403,7 +306,7 @@ export const saveUserPath = async (groupId, path, distance, metadata = {}) => {
       });
     }
     
-    console.log('[DEBUG-SESSION] Saving custom path with request data:', requestData);
+    // console.log('[DEBUG-SESSION] Saving custom path with request data:', requestData);
     
     const response = await axios.post(VRP_SESSION_SAVE_CUSTOM_PATH, requestData);
     

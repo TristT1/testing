@@ -20,54 +20,28 @@ class VrpPathRequest(BaseModel):
 
 @path_router.post("/session/vrp/auto", response_model=ApiResponse)
 async def save_vrp_auto_path(request: VrpPathRequest):
-    """
-    Save VRP automatic path to session
+    """Save VRP auto path to session"""
+    path_data = VrpService.save_auto_path(
+        path=request.path,
+        distance=request.distance
+    )
     
-    Args:
-        path: Sequence of node IDs
-        distance: Path distance
-    """
-    try:
-        path_data = VrpService.save_auto_path(
-            path=request.path,
-            distance=request.distance
-        )
-        
-        return {
-            "success": True,
-            "data": path_data
-        }
-    except Exception as e:
-        return {
-            "success": False,
-            "error": "Failed to save VRP auto path",
-            "details": str(e)
-        }
+    if path_data:
+        return {"success": True, "data": path_data}
+    else:
+        return {"success": False, "error": "Auto path save didn't work"}
 
 @path_router.post("/session/vrp/custom", response_model=ApiResponse)
 async def save_vrp_custom_path(request: VrpPathRequest):
-    """
-    Save VRP custom path to session
-    
-    Args:
-        path: Sequence of node IDs
-        distance: Path distance
-        vehiclePaths: Vehicle path information (optional)
-    """
+    """Save VRP custom path to session"""
     try:
         path_data = VrpService.save_custom_path(
             path=request.path,
             distance=request.distance,
             vehicle_paths=request.vehiclePaths
         )
-        
-        return {
-            "success": True,
-            "data": path_data
-        }
-    except Exception as e:
-        return {
-            "success": False,
-            "error": "Failed to save VRP custom path",
-            "details": str(e)
-        } 
+        return {"success": True, "data": path_data}
+    except ValueError as ve:
+        return {"success": False, "error": f"Bad data: {ve}"}
+    except Exception:
+        return {"success": False, "error": "Something went wrong saving custom path"} 

@@ -5,37 +5,11 @@ from .nearest_neighbor import NearestNeighborAlgorithm
 from ..models import Location
 
 class CapacitatedClusterAlgorithm(VrpAlgorithm):
-    """
-    Capacitated Cluster First Route Second Algorithm
-    
-    Extension of the classic Cluster First Route Second algorithm with capacity constraints:
-    1. Each location has a unit demand (1 unit of capacity)
-    2. Each vehicle has a maximum capacity (maximum number of points it can visit)
-    3. The algorithm dynamically determines the minimum number of vehicles needed based on capacity
-    
-    Key steps:
-    1. Calculate minimum vehicles needed based on capacity constraint
-    2. Divide locations into clusters considering both capacity and geographical proximity
-    3. Optimize routes within each cluster
-    4. Ensure no cluster exceeds vehicle capacity
-    """
+    """Cluster locations by capacity then optimize routes"""
     
     def solve(self, locations: List[Location], start_id: Optional[str] = None, 
               vehicle_count: int = 2, max_capacity: int = 0) -> Tuple[List[List[str]], float]:
-        """
-        Solve CVRP problem using Capacitated Cluster First Route Second algorithm
-        
-        Args:
-            locations: List of locations
-            start_id: Starting point/depot ID (optional)
-            vehicle_count: Initial number of vehicles (will be adjusted based on capacity)
-            max_capacity: Maximum number of points each vehicle can visit (excluding depot)
-                          If 0 or not specified, will default to unlimited capacity
-            
-        Returns:
-            vehicle_paths: List of path ID sequences for each vehicle
-            total_distance: Total distance in kilometers
-        """
+        """Solve CVRP using cluster-first route-second approach"""
         if len(locations) < 2:
             self.path_metadata = []
             self.min_vehicles_needed = 0
@@ -51,19 +25,18 @@ class CapacitatedClusterAlgorithm(VrpAlgorithm):
             start_location = locations[0]
             start_id = start_location.id
         
-        # Exclude depot from other locations (customers)
+        # separate depot from customers
         customers = [loc for loc in locations if loc.id != start_id]
         
-        # Return directly if no customers
+        # edge case: no customers to route
         if not customers:
             self.path_metadata = []
             self.min_vehicles_needed = 0
             return [[start_id]], 0
         
-        # Set default max capacity if not specified
+        # handle capacity settings
         if max_capacity <= 0:
-            # Default capacity is all customers (unlimited capacity)
-            max_capacity = len(customers)
+            max_capacity = len(customers)  # unlimited basically
             unlimited_capacity = True
         else:
             unlimited_capacity = False

@@ -22,28 +22,28 @@ const LayerControl = ({ map, mapReady, currentMode, pathComplete, selectedVehicl
   const layers = [
     {
       key: 'autoPath',
-      label: '🤖 Auto Path',
+      label: 'Auto Path',
       description: 'Algorithm-generated optimal path',
       color: '#2196F3',
       isModeDisabled: isLayerDisabledForMode('autoPath')
     },
     {
       key: 'vehiclePaths',
-      label: '✍️ Custom Path',
+      label: 'Custom Path',
       description: 'User manually edited path',
       color: '#FF5722',
       isModeDisabled: isLayerDisabledForMode('vehiclePaths')
     },
     {
       key: 'locationPoints',
-      label: '📍 Location Points',
+      label: 'Location Points',
       description: 'Location markers and numbers',
       color: '#3498db',
       isModeDisabled: isLayerDisabledForMode('locationPoints')
     },
     {
       key: 'distanceLabels',
-      label: '📏 Distance Labels',
+      label: 'Distance Labels',
       description: autoHideInfo.shouldAutoHide 
         ? `Path segment distance info (force hidden at city level)`
         : 'Path segment distance information',
@@ -78,7 +78,6 @@ const LayerControl = ({ map, mapReady, currentMode, pathComplete, selectedVehicl
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="header-content">
-          <span className="header-icon">🗂️</span>
           <span className="header-title">Layer Control</span>
         </div>
         <span className={`expand-icon ${isExpanded ? 'expanded' : ''}`}>

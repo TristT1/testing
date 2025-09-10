@@ -1,7 +1,4 @@
-"""
-VRP Session Management Service  
-VRP Session Management Service using permanent storage mechanism
-"""
+# VRP session management service
 
 from typing import List, Dict, Any, Optional
 from datetime import datetime
@@ -9,10 +6,7 @@ from storage.vrp_file_storage import VrpFileStorage
 from storage.models import VrpPermanentPathRecord
 
 class VrpSessionService:
-    """
-    VRP Session Management Service
-    Now uses permanent storage mechanism instead of temporary session storage
-    """
+    """VRP session service using permanent storage."""
     
     @staticmethod
     def save_auto_path(path: List[str], distance: float, duration: float = 0.0, 
@@ -21,20 +15,6 @@ class VrpSessionService:
                       geojson: Optional[Dict[str, Any]] = None, metadata: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
         Save VRP automatic path to permanent storage
-        
-        Args:
-            path: Location ID sequence
-            distance: Path distance
-            duration: Estimated time
-            vehicle_count: Number of vehicles
-            max_capacity: Maximum capacity
-            min_vehicles_needed: Minimum vehicles required
-            vehicle_paths: Vehicle path details
-            geojson: GeoJSON data
-            metadata: Metadata
-            
-        Returns:
-            Saved path data
         """
         try:
             # Generate unique IDs
@@ -91,20 +71,6 @@ class VrpSessionService:
                         geojson: Optional[Dict[str, Any]] = None, metadata: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """
         Save VRP custom path to permanent storage
-        
-        Args:
-            path: Location ID sequence
-            distance: Path distance
-            duration: Estimated time
-            vehicle_count: Number of vehicles
-            max_capacity: Maximum capacity
-            min_vehicles_needed: Minimum vehicles required
-            vehicle_paths: Vehicle path details
-            geojson: GeoJSON data
-            metadata: Metadata
-            
-        Returns:
-            Saved path data
         """
         try:
             # Generate unique IDs
@@ -159,9 +125,6 @@ class VrpSessionService:
     def get_session_paths() -> Dict[str, Any]:
         """
         Get VRP session paths from permanent storage (latest paths)
-        
-        Returns:
-            Dictionary containing automatic and custom paths
         """
         try:
             # Get latest automatic path

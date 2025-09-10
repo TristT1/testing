@@ -1,8 +1,4 @@
-"""
-File Storage Service
-Provides persistent storage for route solutions using a file-based system.
-Supports both TSP and VRP solutions with separate storage for user-defined and system-generated routes.
-"""
+# File storage service for route solutions
 
 import json
 import os
@@ -11,16 +7,7 @@ from datetime import datetime
 from .models import PathRecord
 
 class FilePathStorage:
-    """
-    File-based Storage Manager
-    
-    Provides persistent storage for route solutions using JSON files.
-    Maintains separate storage for:
-    - TSP (Traveling Salesman Problem) solutions
-    - VRP (Vehicle Routing Problem) solutions
-    - User-defined routes vs. System-generated routes
-    - Group-based organization of related routes
-    """
+    """File-based storage manager for route solutions."""
     STORAGE_DIR = "../data"
     
     # Storage file paths
@@ -64,12 +51,6 @@ class FilePathStorage:
     def save_path(cls, record: PathRecord) -> str:
         """
         Saves a route solution to storage.
-        
-        Args:
-            record: The route solution to save
-            
-        Returns:
-            str: The unique identifier of the saved route
         """
         cls._ensure_dir()
         
@@ -97,12 +78,6 @@ class FilePathStorage:
     def get_path(cls, path_id: str) -> Optional[PathRecord]:
         """
         Retrieves a route solution by its ID.
-        
-        Args:
-            path_id: The unique identifier of the route
-            
-        Returns:
-            PathRecord: The route solution if found, None otherwise
         """
         for module in ["tsp", "vrp"]:
             system_file, user_file, _ = cls._get_file_names(module)
@@ -123,12 +98,6 @@ class FilePathStorage:
     def delete_path(cls, path_id: str) -> bool:
         """
         Deletes a route solution from storage.
-        
-        Args:
-            path_id: The unique identifier of the route to delete
-            
-        Returns:
-            bool: True if the route was deleted, False if not found
         """
         deleted = False
         
@@ -184,13 +153,6 @@ class FilePathStorage:
     def get_paths_by_group(cls, group_id: str, module: str = "tsp") -> List[PathRecord]:
         """
         Retrieves all route solutions belonging to a group.
-        
-        Args:
-            group_id: The group identifier
-            module: The routing type ('tsp' or 'vrp')
-            
-        Returns:
-            List[PathRecord]: List of route solutions in the group
         """
         _, _, index_file = cls._get_file_names(module)
         index_path = os.path.join(cls.STORAGE_DIR, index_file)
@@ -216,13 +178,6 @@ class FilePathStorage:
     def delete_group(cls, group_id: str, module: str = "tsp") -> int:
         """
         Deletes all route solutions in a group.
-        
-        Args:
-            group_id: The group identifier
-            module: The routing type ('tsp' or 'vrp')
-            
-        Returns:
-            int: Number of routes deleted
         """
         records = cls.get_paths_by_group(group_id, module)
         deleted_count = 0

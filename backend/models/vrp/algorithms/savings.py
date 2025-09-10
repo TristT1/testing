@@ -5,91 +5,56 @@ from .base import VrpAlgorithm, calculate_distance
 from ..models import Location
 
 class SavingsAlgorithm(VrpAlgorithm):
-    """
-    Clarke-Wright Savings Algorithm
-    
-    This is a classic algorithm for solving vehicle routing problems, based on the "savings" principle:
-    1. First create individual paths from depot to each customer
-    2. Calculate savings from merging paths
-    3. Merge paths based on savings values from highest to lowest
-    
-    Each path starts and ends at the depot, and each customer can only appear in one path
-    """
+    """Clarke-Wright Savings Algorithm for VRP"""
     
     def solve(self, locations: List[Location], start_id: Optional[str] = None, vehicle_count: int = 2) -> Tuple[List[List[str]], float]:
-        """
-        Solve VRP problem using Clarke-Wright Savings algorithm
-        
-        Args:
-            locations: List of locations
-            start_id: Starting point ID (optional)
-            vehicle_count: Number of vehicles
-            
-        Returns:
-            vehicle_paths: List of path ID sequences for each vehicle
-            total_distance: Total distance in kilometers
-        """
         if len(locations) < 2:
             return [[locations[0].id]] if locations else [], 0
         
-        # Create ID to location mapping
         id_to_location = {loc.id: loc for loc in locations}
-        
-        # Determine starting point
         if start_id and start_id in id_to_location:
             start_location = id_to_location[start_id]
         else:
             start_location = locations[0]
             start_id = start_location.id
         
-        # Exclude depot from other locations
         customers = [loc for loc in locations if loc.id != start_id]
-        
-        # Return directly if no customers
         if not customers:
             return [[start_id]], 0
-        
-        # Ensure reasonable vehicle count - cannot exceed number of customers
+            
         vehicle_count = min(vehicle_count, len(customers))
         
-        # 1. Calculate distance matrix (depot -> i, depot -> j, i -> j)
         depot = start_location
+        # pre-calculate all distances
         distances = {}
         for i in locations:
             for j in locations:
-                if i.id != j.id:
-                    distances[(i.id, j.id)] = calculate_distance(
-                        i.lat, i.lng, j.lat, j.lng
-                    )
+                if i.id == j.id: 
+                    continue  # skip same location
+                distances[(i.id, j.id)] = calculate_distance(
+                    i.lat, i.lng, j.lat, j.lng
+                )
         
-        # 2. Calculate savings matrix
+        # calculate savings for each pair
         savings = {}
         for i in customers:
             for j in customers:
-                if i.id != j.id:
-                    # Savings = d(depot,i) + d(depot,j) - d(i,j)
-                    savings[(i.id, j.id)] = (
-                        distances[(depot.id, i.id)] + 
-                        distances[(depot.id, j.id)] - 
-                        distances[(i.id, j.id)]
-                    )
+                if i.id == j.id: continue
+                
+                # Clarke-Wright savings formula
+                savings[(i.id, j.id)] = (distances[(depot.id, i.id)] + 
+                                       distances[(depot.id, j.id)] - 
+                                       distances[(i.id, j.id)])
         
-        # 3. Sort savings values (highest to lowest)
-        sorted_savings = sorted(
-            savings.items(), 
-            key=lambda item: item[1], 
-            reverse=True
-        )
+        sorted_savings = sorted(savings.items(), key=lambda item: item[1], reverse=True)
         
-        # 4. Initialize individual routes for each customer
         routes = []
         for customer in customers:
             routes.append([start_id, customer.id, start_id])
         
-        # Track which route each point belongs to
         point_to_route = {}
         for i, route in enumerate(routes):
-            point_to_route[route[1]] = i  # Middle point is customer
+            point_to_route[route[1]] = i
         
         # 5. Merge routes based on savings
         for (i, j), saving in sorted_savings:

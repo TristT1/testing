@@ -1,7 +1,5 @@
-/**
- * Path Management Service
- * Handles functionality related to path management
- */
+//Path Management Service
+
 import { useState, useCallback, useRef, useEffect } from 'react';
 // Use root-level imports to avoid circular dependencies
 import { 
@@ -15,12 +13,6 @@ import {
   isSetupMode
 } from '../../Services';
 
-/**
- * Path Management Hook
- * Handles path setting and saving in different modes
- * @param {Array} locations - Array of location points
- * @returns {Object} Object containing path states and operation functions
- */
 export const usePathManagement = (locations) => {
   // Path storage for different path modes
   const [autoPath, setAutoPath] = useState([]);
@@ -227,13 +219,6 @@ export const usePathManagement = (locations) => {
   };
 };
 
-/**
- * Get active path based on current mode
- * @param {string} currentMode - Current mode
- * @param {Array} autoPath - Auto path
- * @param {Array} customPath - Custom path
- * @returns {Array} Currently active path
- */
 export const getActivePathByMode = (currentMode, autoPath, customPath) => {
   if (isAutoMode(currentMode)) {
     return autoPath;
@@ -243,14 +228,6 @@ export const getActivePathByMode = (currentMode, autoPath, customPath) => {
   return [];
 };
 
-/**
- * Load saved path data
- * @param {Object} sessionData - Session data
- * @param {Function} setAutoPath - Function to set auto path
- * @param {Function} setCustomPath - Function to set custom path
- * @param {Object} prevAutoPathRef - Reference to previous auto path
- * @param {Object} prevCustomPathRef - Reference to previous custom path
- */
 export const loadSessionPaths = (
   sessionData, 
   setAutoPath, 
@@ -260,7 +237,6 @@ export const loadSessionPaths = (
 ) => {
   if (!sessionData) return;
   
-  console.log('[DEBUG-LOAD-PATHS] Loading session data:', sessionData);
   
   // Load auto path
   if (sessionData.auto && sessionData.auto.path) {

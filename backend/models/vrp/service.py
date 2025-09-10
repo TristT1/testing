@@ -1,34 +1,19 @@
-"""
-VRP Service
-Main service class that coordinates VRP functionality.
-"""
+# VRP service class
 
 from typing import Dict, List, Any
 from .models import VrpParams, RouteResult
-from .services import VrpCoreService, VrpPathService, VrpSessionService
+from .services import VrpSolver, VrpPathService, VrpSessionService
 
 class VrpService:
-    """VRP problem service class, handles business logic"""
+    """VRP service class for handling business logic."""
     
     def __init__(self):
-        self._core_service = VrpCoreService()
+        self._core_service = VrpSolver()
         self._path_service = VrpPathService()
         self._session_service = VrpSessionService()
     
     def solve(self, params: VrpParams, group_id: str = None) -> RouteResult:
-        """
-        Solve VRP problem and return result
-        
-        Args:
-            params: VRP request parameters
-            group_id: Group ID for saving path
-            
-        Returns:
-            RouteResult: Contains path, distance, time and GeoJSON
-            
-        Raises:
-            ValueError: When input data is invalid
-        """
+        """Solve VRP problem and return result."""
         return self._core_service.solve(params, group_id)
     
     @staticmethod

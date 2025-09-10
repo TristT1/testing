@@ -4,7 +4,6 @@ import { NavigatingAway, useNavigation } from './TspNavigation';
 import Sidebar from '../Sidebar/Sidebar';
 import TspMap from '../Map';
 import { useTsp } from '../context/TspContext';
-import { tspMemoryManager } from '../utils/memoryManager';
 
 /**
  * Main TSP page component
@@ -25,13 +24,8 @@ export default function TspPage() {
     isMountedRef.current = true;
     isNavigatingRef.current = false;
     
-    // [Text]
-    tspMemoryManager.initialize();
-    
     return () => {
       isMountedRef.current = false;
-      // [Text]
-      tspMemoryManager.cleanup();
     };
   }, [isMountedRef, isNavigatingRef]);
 

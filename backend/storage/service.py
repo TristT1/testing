@@ -1,8 +1,4 @@
-"""
-Route Management Service
-Provides core functionality for managing and analyzing route solutions.
-Supports persistent storage, route comparison, and performance analysis.
-"""
+# Route management service
 
 import uuid
 from typing import List, Dict, Optional, Any, Union
@@ -11,15 +7,7 @@ from .models import PathRecord
 from .file_storage import FilePathStorage
 
 class PathService:
-    """
-    Route Solution Manager
-    
-    Provides comprehensive route management capabilities:
-    - Storage of user-defined and system-generated routes
-    - Route retrieval and organization
-    - Performance comparison and analysis
-    - Group-based route management
-    """
+    """Route solution manager for path storage and retrieval."""
     
     @staticmethod
     def save_user_path(group_id: str, module: str, path: List[str], 
@@ -27,17 +15,6 @@ class PathService:
                       metadata: Optional[Dict[str, Any]] = None) -> str:
         """
         Stores a user-defined route solution.
-        
-        Args:
-            group_id: Group identifier for organizing related routes
-            module: Route type ('tsp' or 'vrp')
-            path: Sequence of location IDs defining the route
-            distance: Total route distance in kilometers
-            duration: Estimated travel time in hours (optional)
-            metadata: Additional route information (optional)
-            
-        Returns:
-            Unique identifier of the saved route
         """
         record = PathRecord(
             id=f"path_{uuid.uuid4()}",
@@ -57,17 +34,6 @@ class PathService:
                         metadata: Optional[Dict[str, Any]] = None) -> str:
         """
         Stores a system-generated optimal route solution.
-        
-        Args:
-            group_id: Group identifier for organizing related routes
-            module: Route type ('tsp' or 'vrp')
-            path: Sequence of location IDs defining the route
-            distance: Total route distance in kilometers
-            duration: Estimated travel time in hours (optional)
-            metadata: Additional route information (optional)
-            
-        Returns:
-            Unique identifier of the saved route
         """
         record = PathRecord(
             id=f"path_{uuid.uuid4()}",
@@ -85,12 +51,6 @@ class PathService:
     def get_path(path_id: str) -> Optional[PathRecord]:
         """
         Retrieves a specific route solution.
-        
-        Args:
-            path_id: Unique identifier of the route
-            
-        Returns:
-            Route solution if found, None otherwise
         """
         return FilePathStorage.get_path(path_id)
     
@@ -98,16 +58,6 @@ class PathService:
     def get_paths_by_group(group_id: str, module: str = "tsp") -> Dict[str, List[PathRecord]]:
         """
         Retrieves all route solutions in a group, organized by type.
-        
-        Args:
-            group_id: Group identifier
-            module: Route type ('tsp' or 'vrp'), defaults to 'tsp'
-            
-        Returns:
-            Dictionary containing:
-            - 'user': List of user-defined routes
-            - 'system': List of system-generated routes
-            Each list is sorted by creation time (newest first)
         """
         records = FilePathStorage.get_paths_by_group(group_id, module)
         
@@ -125,12 +75,6 @@ class PathService:
     def delete_path(path_id: str) -> bool:
         """
         Deletes a specific route solution.
-        
-        Args:
-            path_id: Unique identifier of the route to delete
-            
-        Returns:
-            True if the route was successfully deleted
         """
         return FilePathStorage.delete_path(path_id)
     
@@ -138,13 +82,6 @@ class PathService:
     def delete_group(group_id: str, module: str = "tsp") -> int:
         """
         Deletes all route solutions in a group.
-        
-        Args:
-            group_id: Group identifier
-            module: Route type ('tsp' or 'vrp'), defaults to 'tsp'
-            
-        Returns:
-            Number of routes deleted
         """
         return FilePathStorage.delete_group(group_id, module)
     
@@ -152,18 +89,6 @@ class PathService:
     def compare_paths(user_path: Union[str, PathRecord], system_path: Union[str, PathRecord]) -> Dict[str, Any]:
         """
         Analyzes the performance of a user-defined route against a system-generated optimal route.
-        
-        Args:
-            user_path: User-defined route (ID or route object)
-            system_path: System-generated route (ID or route object)
-            
-        Returns:
-            Performance metrics including:
-            - Route identifiers
-            - Distance comparison
-            - Percentage difference from optimal
-            - Path overlap rate
-            - Overall performance score (0-100)
         """
         if isinstance(user_path, str):
             user_path = FilePathStorage.get_path(user_path)

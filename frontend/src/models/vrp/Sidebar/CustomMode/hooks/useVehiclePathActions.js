@@ -4,10 +4,7 @@ import { createPathGeoJson } from '../../../Services/DataServices/DataIOService'
 import { clearSessionPaths } from '../../../Services/UtilityServices';
 import { haversineDistance } from '../../../Map/utils';
 
-/**
- * Vehicle Path Actions Hook
- * Provides various methods for operating on vehicle paths: select path, add points, delete points, reset paths, etc.
- */
+// Vehicle path actions hook
 export const useVehiclePathActions = ({
   vehiclePaths,
   setVehiclePaths,
@@ -199,11 +196,7 @@ export const useVehiclePathActions = ({
       return newPaths;
     });
     
-    // Ensure session storage paths are cleared
-
-    clearSessionPaths()
-      .then(() => console.log('[DEBUG-CUSTOM] Session paths cleared successfully after resetting vehicle path'))
-      .catch(err => console.error('[DEBUG-CUSTOM] Failed to clear session paths after resetting vehicle path:', err));
+    // Note: Session clearing will be handled during path confirmation, not on every edit
     
     setPathComplete(false);
   }, [vehiclePaths.length, startId, findLocationById, updatePathThrottled, setVehiclePaths, setPathComplete, updateVehiclePathWithDistance]);
@@ -224,9 +217,7 @@ export const useVehiclePathActions = ({
     // Immediately clear path lines from map
     setPath([]);
     
-    // Immediately clear path data from session storage
-    clearSessionPaths()
-      .catch(err => console.error('[DEBUG-CUSTOM] Failed to clear session paths:', err));
+    // Note: Session clearing optimized - will be handled during confirmation
     
     // Immediately update path state in UI
     setVehiclePaths(resetPaths);
@@ -283,11 +274,7 @@ export const useVehiclePathActions = ({
       return newPaths;
     });
     
-    // Ensure session storage paths are cleared
-
-    clearSessionPaths()
-      .then(() => console.log('[DEBUG-CUSTOM] Session paths cleared successfully after removing point'))
-      .catch(err => console.error('[DEBUG-CUSTOM] Failed to clear session paths after removing point:', err));
+    // Note: Session clearing will be handled during path confirmation, not on every edit
     
     setPathComplete(false);
   }, [vehiclePaths, startId, updatePathThrottled, setVehiclePaths, setPathComplete, updateVehiclePathWithDistance]);
@@ -324,11 +311,7 @@ export const useVehiclePathActions = ({
       return newPaths;
     });
     
-    // Ensure session storage paths are cleared
-
-    clearSessionPaths()
-      .then(() => console.log('[DEBUG-CUSTOM] Session paths cleared successfully after undoing last point'))
-      .catch(err => console.error('[DEBUG-CUSTOM] Failed to clear session paths after undoing last point:', err));
+    // Note: Session clearing will be handled during path confirmation, not on every edit
     
     // Set path to incomplete status
     setPathComplete(false);
@@ -366,9 +349,7 @@ export const useVehiclePathActions = ({
       return newPaths;
     });
     
-    // Ensure session storage paths are cleared
-    clearSessionPaths()
-      .catch(err => console.error('[DEBUG-CUSTOM] Failed to clear session paths after adding point:', err));
+    // Note: Session clearing will be handled during path confirmation, not on every edit
     
     setPathComplete(false);
   }, [selectedVehicleIndex, vehiclePaths, startId, updatePathThrottled, setVehiclePaths, setPathComplete, updateVehiclePathWithDistance]);
@@ -430,7 +411,7 @@ export const useVehiclePathActions = ({
               const vehiclePathsCopy = JSON.parse(JSON.stringify(updatedVehiclePaths));
               const vehicleCount = vehiclePathsCopy.length;
       
-      // First clear session data, then perform state update
+      // Clear session data during confirmation (this is appropriate)
       clearSessionPaths()
         .then(() => {
           if (!confirmingRef.current) return;

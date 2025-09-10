@@ -1,30 +1,5 @@
-/**
- * @fileoverview Graph Operations Utility Module
- * 
- * This module provides utility functions for managing network graphs in the
- * LogiSim laboratory environment. It includes functionality for:
- * - Creating new graphs
- * - Saving graphs to JSON files
- * - Loading graphs from JSON files
- * - Processing and validating graph data
- * 
- * The module ensures data consistency and proper formatting of graph elements
- * while providing user feedback through the UI.
- * 
- * @module graphOperations
- */
+// Graph operations utilities for lab
 
-/**
- * Creates a new empty graph after user confirmation
- * Clears all existing nodes and edges from the graph
- * 
- * @function handleNewGraph
- * @param {Function} setNodes - State setter for graph nodes
- * @param {Function} setEdges - State setter for graph edges
- * 
- * @example
- * handleNewGraph(setNodes, setEdges);
- */
 export const handleNewGraph = (setNodes, setEdges) => {
   if (window.confirm("Are you sure you want to create a new network graph? This will clear all current nodes and edges.")) {
     setNodes([]);
@@ -32,18 +7,7 @@ export const handleNewGraph = (setNodes, setEdges) => {
   }
 };
 
-/**
- * Saves the current graph to a JSON file
- * Exports the graph data in a standardized format
- * 
- * @function handleSaveGraph
- * @param {Array} nodes - Array of graph nodes
- * @param {Array} edges - Array of graph edges
- * @throws {Error} When serialization or file creation fails
- * 
- * @example
- * handleSaveGraph(graphNodes, graphEdges);
- */
+// Save current graph to JSON file
 export const handleSaveGraph = (nodes, edges) => {
   try {
     const graphData = { nodes, edges };
@@ -63,27 +27,7 @@ export const handleSaveGraph = (nodes, edges) => {
   }
 };
 
-/**
- * Processes and standardizes edge data
- * Ensures all required properties are present and properly formatted
- * 
- * @function processEdges
- * @private
- * @param {Array} edges - Array of edge objects to process
- * @returns {Array} Processed edge objects with standardized properties
- * 
- * @typedef {Object} ProcessedEdge
- * @property {string} id - Unique edge identifier
- * @property {number} from - Source node ID (rounded)
- * @property {number} to - Target node ID (rounded)
- * @property {string} label - Edge weight as string
- * @property {number} length - Edge weight as number
- * 
- * @example
- * const processedEdges = processEdges([
- *   { from: "1", to: "2", label: "5" }
- * ]);
- */
+
 const processEdges = (edges) => {
   return edges.map(edge => {
     const edgeId = edge.id || `e${Math.random().toString(36).substring(2, 10)}`;
@@ -108,26 +52,6 @@ const processEdges = (edges) => {
   });
 };
 
-/**
- * Processes and standardizes node data
- * Ensures all required properties are present and properly formatted
- * 
- * @function processNodes
- * @private
- * @param {Array} nodes - Array of node objects to process
- * @returns {Array} Processed node objects with standardized properties
- * 
- * @typedef {Object} ProcessedNode
- * @property {number} id - Node identifier (rounded)
- * @property {string} label - Node label
- * @property {number} x - X coordinate (rounded)
- * @property {number} y - Y coordinate (rounded)
- * 
- * @example
- * const processedNodes = processNodes([
- *   { id: "1", x: 100.5, y: 200.5 }
- * ]);
- */
 const processNodes = (nodes) => {
   return nodes.map(node => {
     const id = typeof node.id === 'number' ? Math.round(node.id) : Math.round(Number(node.id || 0));
@@ -143,19 +67,7 @@ const processNodes = (nodes) => {
   });
 };
 
-/**
- * Loads a graph from a JSON file
- * Handles file selection, reading, and data processing
- * 
- * @function handleLoadGraph
- * @param {Function} setNodes - State setter for graph nodes
- * @param {Function} setEdges - State setter for graph edges
- * @param {Function} resetAll - Function to reset all graph-related states
- * @throws {Error} When file reading or data processing fails
- * 
- * @example
- * handleLoadGraph(setNodes, setEdges, resetAllStates);
- */
+
 export const handleLoadGraph = (setNodes, setEdges, resetAll) => {
   try {
     const fileInput = document.createElement('input');

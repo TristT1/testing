@@ -16,7 +16,6 @@ import {
 } from './constants';
 import { LocationType } from '../Sidebar/LocationList';
 import { setupMarkerHoverEvents } from './MapMarkers';
-import { mapDebug } from '../utils/debug';
 
 // Initialize map with all required map layers
 export const initializeMap = ({

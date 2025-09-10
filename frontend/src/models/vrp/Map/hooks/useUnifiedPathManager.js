@@ -13,15 +13,7 @@ import {
   POINTS_SOURCE
 } from '../constants';
 
-/**
- * Unified Path Management Hook
- * Replaces previous usePathVisibility and usePathEffects to eliminate duplicate calls
- * 
- * Responsibilities:
- * 1. Unified management of all path rendering and visibility
- * 2. Avoid duplicate useEffect calls
- * 3. Optimize rendering performance
- */
+// Unified path management hook
 export const useUnifiedPathManager = ({
   map,
   mapReady,

@@ -1,24 +1,4 @@
-/**
- * @fileoverview Graph Visualization Component
- * 
- * This component provides an interactive visualization interface for network graphs
- * in the LogiSim laboratory environment. It supports:
- * - Graph visualization using react-graph-vis
- * - Interactive graph editing (add/remove nodes and edges)
- * - Path creation and visualization
- * - Algorithm step visualization
- * - Multiple interaction modes (edit, path creation)
- * 
- * The component manages complex state and interactions including:
- * - Node selection and edge creation
- * - Path tracking and updates
- * - Event handling for mouse and keyboard interactions
- * - Visual feedback for different graph states
- * 
- * @module GraphVisualizer
- * @requires react
- * @requires react-graph-vis
- */
+// Interactive graph visualization component for lab
 
 import React, { useState, useEffect, useRef } from 'react';
 import Graph from 'react-graph-vis';
@@ -28,53 +8,7 @@ import { handleNodeClick, handleDoubleClick, handleKeyDown } from './eventHandle
 import { getOptions } from './graphOptions';
 import { renderEditModeHelp, renderGraphLegend } from './uiComponents';
 
-/**
- * @typedef {Object} GraphVisualizerProps
- * @property {Object} graph - Graph data containing nodes and edges
- * @property {Array} graph.nodes - Array of node objects
- * @property {Array} graph.edges - Array of edge objects
- * @property {Function} onPathChange - Callback when user path changes
- * @property {Array<number>} shortestPath - Algorithm-calculated shortest path
- * @property {Array<number>} userPath - User-created path
- * @property {string} mode - Current operation mode ('edit' or 'path')
- * @property {Function} setNodes - State setter for graph nodes
- * @property {Function} setEdges - State setter for graph edges
- * @property {Object} [currentStep] - Current algorithm step data for visualization
- */
 
-/**
- * Graph visualization and interaction component
- * 
- * This component provides a full-featured interface for:
- * 1. Visualizing network graphs
- * 2. Editing graph structure
- * 3. Creating and visualizing paths
- * 4. Viewing algorithm execution steps
- * 
- * Features:
- * - Interactive node and edge creation/deletion
- * - Path highlighting and comparison
- * - Step-by-step algorithm visualization
- * - Keyboard shortcuts for common operations
- * - Visual feedback for user interactions
- * 
- * @component
- * @param {GraphVisualizerProps} props - Component properties
- * 
- * @example
- * return (
- *   <GraphVisualizer
- *     graph={{ nodes: [...], edges: [...] }}
- *     onPathChange={(path, cost) => {...}}
- *     shortestPath={[1, 2, 3]}
- *     userPath={[1, 4, 3]}
- *     mode="edit"
- *     setNodes={setNodes}
- *     setEdges={setEdges}
- *     currentStep={algorithmStep}
- *   />
- * );
- */
 const GraphVisualizer = ({ 
   graph, 
   onPathChange, 
@@ -108,13 +42,7 @@ const GraphVisualizer = ({
     }
   }, [currentStep, shortestPath]);
   
-  /**
-   * Calculates partial path for step visualization
-   * 
-   * @param {Object} step - Current algorithm step data
-   * @param {Array} fullPath - Complete path to end node
-   * @returns {Array} Partial path up to current step
-   */
+  
   const calculatePartialPath = (step, fullPath) => {
     if (!step || !fullPath || fullPath.length === 0) return [];
     
@@ -206,10 +134,7 @@ const GraphVisualizer = ({
     }
   }, [mode, graph.nodes, graph.edges, setNodes, setEdges]);
 
-  /**
-   * Event handlers for graph interactions
-   * @type {Object}
-   */
+  
   const events = {
     click: (event) => {
 

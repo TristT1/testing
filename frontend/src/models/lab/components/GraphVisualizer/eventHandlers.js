@@ -1,78 +1,13 @@
-/**
- * @fileoverview Graph Visualization Event Handlers
- * 
- * This module provides event handling functionality for the graph visualization
- * component in the LogiSim laboratory environment. It handles:
- * - Node selection and interaction
- * - Edge creation and modification
- * - Path building and validation
- * - Keyboard shortcuts
- * 
- * The handlers implement different behaviors based on the current operation
- * mode (edit or path) and maintain state consistency throughout interactions.
- * 
- * @module eventHandlers
- * @requires ./nodeEdgeOperations
- */
+// Event handlers for graph visualization
 
 import { addNewNode, deleteNode, deleteEdge, createEdge } from './nodeEdgeOperations';
 
 // Track the last edge creation timestamp to prevent duplicate calls
 let lastEdgeCreationTimestamp = 0;
 
-/**
- * @typedef {Object} GraphEvent
- * @property {Array<string|number>} [nodes] - Selected node IDs
- * @property {Array<string>} [edges] - Selected edge IDs
- * @property {Object} pointer - Mouse pointer coordinates
- * @property {number} pointer.x - X coordinate
- * @property {number} pointer.y - Y coordinate
- */
+// Graph event handling
 
-/**
- * Handles node click events in both edit and path modes
- * 
- * In edit mode:
- * - First click selects a node for edge creation
- * - Second click on a different node creates an edge
- * - Click on same node cancels selection
- * 
- * In path mode:
- * - Builds a connected path between nodes
- * - Validates node adjacency
- * - Calculates path cost
- * 
- * @function handleNodeClick
- * @param {GraphEvent} event - Click event data
- * @param {string} mode - Current operation mode ('edit' or 'path')
- * @param {number|null} selectedNode - Currently selected node ID
- * @param {boolean} isCreatingEdge - Whether in edge creation state
- * @param {Function} setSelectedNode - Selected node state setter
- * @param {Function} setIsCreatingEdge - Edge creation state setter
- * @param {Function} setNodePath - Node path state setter
- * @param {Object} graph - Current graph data
- * @param {Function} onPathChange - Path change callback
- * @param {Array<number>} userPath - Current user-defined path
- * @param {Array<number>} nodePath - Current node path
- * @param {Function} setEdges - Graph edges state setter
- * 
- * @example
- * // Handle node click in edit mode
- * handleNodeClick(
- *   { nodes: [1] },  // Click event on node 1
- *   'edit',          // Edit mode
- *   null,            // No node selected
- *   false,           // Not creating edge
- *   setSelectedNode,
- *   setIsCreatingEdge,
- *   setNodePath,
- *   graph,
- *   onPathChange,
- *   userPath,
- *   nodePath,
- *   setEdges
- * );
- */
+// Handle node click events
 export const handleNodeClick = (
   event, 
   mode, 
@@ -194,36 +129,7 @@ export const handleNodeClick = (
   }
 };
 
-/**
- * Handles double-click events for graph elements
- * 
- * Provides different behaviors based on the clicked element:
- * - Nodes: Edit node label
- * - Edges: Edit edge weight
- * - Empty space: Add new node
- * 
- * Only active in edit mode. All operations require user confirmation
- * through prompt dialogs.
- * 
- * @function handleDoubleClick
- * @param {GraphEvent} event - Double-click event data
- * @param {string} mode - Current operation mode
- * @param {Object} graphRef - Reference to graph visualization instance
- * @param {Object} graph - Current graph data
- * @param {Function} setNodes - Graph nodes state setter
- * @param {Function} setEdges - Graph edges state setter
- * 
- * @example
- * // Handle double-click on a node
- * handleDoubleClick(
- *   { nodes: [1] },  // Double-click on node 1
- *   'edit',          // Edit mode
- *   graphRef,
- *   graph,
- *   setNodes,
- *   setEdges
- * );
- */
+
 export const handleDoubleClick = (
   event, 
   mode, 
@@ -284,41 +190,7 @@ export const handleDoubleClick = (
   }
 };
 
-/**
- * Handles keyboard events for graph interactions
- * 
- * Implements keyboard shortcuts:
- * - Delete/Backspace: Delete selected nodes/edges
- * - Escape: Cancel current operation
- * 
- * Only active in edit mode. Handles both node and edge deletion
- * with proper cleanup of related elements.
- * 
- * @function handleKeyDown
- * @param {KeyboardEvent} event - Keyboard event
- * @param {string} mode - Current operation mode
- * @param {Object} graphRef - Reference to graph visualization instance
- * @param {Object} graph - Current graph data
- * @param {number|null} selectedNode - Currently selected node ID
- * @param {Function} setSelectedNode - Selected node state setter
- * @param {Function} setIsCreatingEdge - Edge creation state setter
- * @param {Function} setNodes - Graph nodes state setter
- * @param {Function} setEdges - Graph edges state setter
- * 
- * @example
- * // Handle delete key press
- * handleKeyDown(
- *   { key: 'Delete' },  // Delete key event
- *   'edit',             // Edit mode
- *   graphRef,
- *   graph,
- *   selectedNode,
- *   setSelectedNode,
- *   setIsCreatingEdge,
- *   setNodes,
- *   setEdges
- * );
- */
+
 export const handleKeyDown = (
   event, 
   mode, 

@@ -16,10 +16,7 @@ import { TspProvider } from './models/tsp/context/TspContext';
 import { VrpProvider } from './models/vrp/context/VrpContext';
 import { TpProvider } from './models/tp/context/TpContext';
 
-/**
- * Configure global error handling for ResizeObserver errors
- * This ensures a cleaner console output by filtering out non-critical errors
- */
+// Hide annoying ResizeObserver errors that don't affect functionality
 const suppressResizeObserverErrors = () => {
   const originalConsoleError = console.error;
   console.error = function(msg, ...args) {
@@ -33,10 +30,7 @@ const suppressResizeObserverErrors = () => {
   };
 };
 
-/**
- * Configure global Axios interceptors for consistent API error handling
- * Handles network errors and request cancellations gracefully
- */
+// Setup axios to handle network errors nicely
 const setupAxiosInterceptors = () => {
   axios.interceptors.request.use(
     config => config,
@@ -59,41 +53,30 @@ const setupAxiosInterceptors = () => {
   );
 };
 
-// Initialize error handling configurations
+// Setup global configs
 suppressResizeObserverErrors();
 setupAxiosInterceptors();
 
-/**
- * TSP Route wrapper component with context provider
- */
+// Route wrappers with context providers
 const TspRoute = () => (
   <TspProvider>
     <TspPage />
   </TspProvider>
 );
 
-/**
- * VRP Route wrapper component with context provider
- */
 const VrpRoute = () => (
   <VrpProvider>
     <VrpPage />
   </VrpProvider>
 );
 
-/**
- * TP Route wrapper component with context provider
- */
 const TpRoute = () => (
   <TpProvider>
     <TpPage />
   </TpProvider>
 );
 
-/**
- * Main application component
- * Handles routing and global error boundaries
- */
+// Main app component
 function App() {
   return (
     <ErrorBoundary>

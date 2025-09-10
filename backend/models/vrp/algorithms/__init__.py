@@ -34,15 +34,7 @@ def get_algorithm(name: str) -> TspAlgorithm:
     return ALGORITHMS[name]
 
 def is_vrp_algorithm(name: str) -> bool:
-    """
-    Check if algorithm supports multi-vehicle routing problem (VRP)
-    
-    Args:
-        name: Algorithm name
-        
-    Returns:
-        Whether algorithm supports VRP
-    """
+    """Check if algorithm supports VRP."""
     if name not in ALGORITHMS:
         return False
     return name in ALGORITHM_TYPES["vrp"]

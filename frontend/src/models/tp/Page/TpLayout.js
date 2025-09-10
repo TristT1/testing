@@ -2,17 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { NavigationButtons } from './TpNavigation';
 import './TpLayoutStyles.css';
 
-/**
- * TP Main Layout Component
- * Handles overall page layout and panel display state
- * 
- * @param {Object} props Component properties
- * @param {boolean} props.showPanel Sidebar display state
- * @param {Function} props.setShowPanel Function to set sidebar display state
- * @param {Function} props.goToHome Function to return to home page
- * @param {React.ReactNode} props.sidebar Sidebar component
- * @param {React.ReactNode} props.map Map component
- */
+
 export default function TpLayout({ 
   showPanel, 
   setShowPanel, 

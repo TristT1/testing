@@ -1,7 +1,4 @@
-"""
-VRP Core Service
-Handles core VRP problem solving and result generation.
-"""
+# VRP solver - handles vehicle routing problems
 
 import sys
 import os
@@ -18,23 +15,9 @@ from .vrp_path_service import VrpPathService
 # Import configuration
 from config import settings
 
-class VrpCoreService:
-    """Core VRP problem solving service"""
+class VrpSolver:
     
     def solve(self, params: VrpParams, group_id: str = None) -> RouteResult:
-        """
-        Solve VRP problem and return result
-        
-        Args:
-            params: VRP request parameters
-            group_id: Group ID for saving path
-            
-        Returns:
-            RouteResult: Contains path, distance, time and GeoJSON
-            
-        Raises:
-            ValueError: When input data is invalid
-        """
         logger = logging.getLogger(__name__)
         
         try:

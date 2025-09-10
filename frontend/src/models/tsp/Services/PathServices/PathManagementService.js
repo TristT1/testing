@@ -1,9 +1,6 @@
-/**
- * Path Management Service
- * Handles path management related functionality
- */
+// TSP path management
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { contextDebug } from '../../utils/debug';
+import { debug } from '../../../../utils/debug';
 // Use root-level imports to avoid circular dependencies
 import { 
   isAutoMode, 
@@ -11,12 +8,7 @@ import {
   isSetupMode
 } from '../../Services';
 
-/**
- * Path Management Hook
- * Handles path setting and saving in different modes
- * @param {Array} locations - Array of location points
- * @returns {Object} Object containing path states and operation functions
- */
+// Hook for managing TSP paths
 export const usePathManagement = (locations) => {
   // Path storage for different path modes
   const [autoPath, setAutoPath] = useState([]);
@@ -39,13 +31,20 @@ export const usePathManagement = (locations) => {
 
   // Set path for current mode
   const setPath = useCallback((path, currentMode, isFullPath = false) => {
-    contextDebug('Setting path', { path, currentMode, isFullPath });
+    debug('TSP-PATH', 'Setting path', { path, currentMode, isFullPath });
     
-    // If path is an array, add _isFullPath flag
+    // If path is an array, preserve existing flags and add new ones
     let pathWithFlag = path;
     if (Array.isArray(path) && path.length > 0) {
       // Create a new array to preserve original path data, while adding the flag
       pathWithFlag = [...path];
+      // Preserve existing flags from original path
+      if (path._isConfirmed !== undefined) {
+        pathWithFlag._isConfirmed = path._isConfirmed;
+      }
+      if (path._isFullPath !== undefined) {
+        pathWithFlag._isFullPath = path._isFullPath;
+      }
       // Add isFullPath flag directly to the array object
       pathWithFlag._isFullPath = isFullPath;
     }
@@ -82,13 +81,7 @@ export const usePathManagement = (locations) => {
   };
 };
 
-/**
- * Get active path based on current mode
- * @param {string} currentMode - Current mode
- * @param {Array} autoPath - Auto path
- * @param {Array} customPath - Custom path
- * @returns {Array} Currently active path
- */
+// Get active path for current mode
 export const getActivePathByMode = (currentMode, autoPath, customPath) => {
   if (isAutoMode(currentMode)) {
     return autoPath;

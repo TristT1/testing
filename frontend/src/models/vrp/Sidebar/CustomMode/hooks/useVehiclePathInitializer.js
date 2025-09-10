@@ -61,7 +61,7 @@ export const useVehiclePathInitializer = ({
         }
       }
     }
-  }, [vehicleCount, vehiclePaths.length, startId, getVehicleColor, findLocationById, setVehiclePaths, selectedVehicleIndex, setSelectedVehicleIndex, setMapPointSelect, activeCallbackIndexRef]); // Include all used dependencies
+  }, [vehicleCount, vehiclePaths.length, startId, getVehicleColor, findLocationById, setVehiclePaths, selectedVehicleIndex, setSelectedVehicleIndex, setMapPointSelect]); 
   
   // Initialize vehicle paths from external path
   useEffect(() => {
@@ -88,11 +88,12 @@ export const useVehiclePathInitializer = ({
           }
         });
         
-        // Update used colors state
-        updateUsedColors(pathColors);
-        
-        setVehiclePaths(path.vehiclePaths);
-        setPathComplete(true);
+        // Use timeout to prevent render phase updates
+        setTimeout(() => {
+          updateUsedColors(pathColors);
+          setVehiclePaths(path.vehiclePaths);
+          setPathComplete(true);
+        }, 0);
         return;
       }
     }

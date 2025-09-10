@@ -1,7 +1,4 @@
-/**
- * Path API Service
- * Handles interactions with backend path APIs
- */
+// TSP API service functions
 import axios from 'axios';
 import { 
   TSP_SOLVE_API, 
@@ -9,14 +6,7 @@ import {
   DELETE_PATH_API
 } from '../../../../config';
 
-/**
- * Solve TSP problem
- * @param {string} groupId - Group ID
- * @param {Array} locations - Array of location points
- * @param {string} startId - Start point ID (optional)
- * @param {string} algorithm - Algorithm name (optional, defaults to "nearest_neighbor")
- * @returns {Object} - Result containing path, distance and time
- */
+// Solve TSP using backend API
 export const solveTsp = async (groupId, locations, startId = null, algorithm = "nearest_neighbor") => {
   try {
     // Ensure each object in locations array matches backend Location model format
@@ -54,11 +44,7 @@ export const solveTsp = async (groupId, locations, startId = null, algorithm = "
   }
 };
 
-/**
- * Get TSP available algorithm information
- * Returns all available algorithms and their details
- * @returns {Object} - Object containing list of available algorithms and algorithm details
- */
+// Get available TSP algorithms
 export const getTspAlgorithms = async () => {
   try {
     const response = await axios.get(TSP_ALGORITHMS_API);
@@ -75,11 +61,7 @@ export const getTspAlgorithms = async () => {
   }
 };
 
-/**
- * Delete path
- * @param {string} pathId - Path ID
- * @returns {boolean} - Whether deletion was successful
- */
+// Delete path by ID
 export const deletePath = async (pathId) => {
   try {
     const response = await axios.delete(DELETE_PATH_API(pathId));

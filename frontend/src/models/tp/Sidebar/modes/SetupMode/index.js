@@ -6,6 +6,7 @@ import { importLocationsFromCsv } from '../../../Services/DataServices/DataIOSer
 import { TP_OSM_SOLVE_API } from '../../../../../config';
 import { isSetupMode } from '../../../Services';
 import { useTp } from '../../../context/TpContext';
+import { debug, debugError } from '../../../../../utils/debug';
 import '../../styles/modes/setupMode.css';
 
 export default function SetupMode() {
@@ -20,15 +21,11 @@ export default function SetupMode() {
   const [importError, setImportError] = useState('');
   const fileInputRef = useRef(null);
   const [showHelp, setShowHelp] = useState(false);
-
-  // --- Solve states ---
   const [solveLoading, setSolveLoading] = useState(false);
   const [solveError, setSolveError] = useState('');
   const [solveResult, setSolveResult] = useState(null);
-
   
-  // Use centralized API configuration instead of hardcoded URL
-  // const SOLVE_URL = "http://localhost:8000/api/tp/osm/solve";
+  const SOLVE_TIMEOUT = 120000; // 2 mins, osm is slow
 
 
   const toggleHelp = (e) => {
@@ -49,24 +46,19 @@ export default function SetupMode() {
 
     try {
       const importedLocations = await importLocationsFromCsv(file);
-      // Log what we actually imported to quickly verify tpType/quantity presence
-      console.log('🔍 Imported locations:', importedLocations.map(l => ({
-        name: l.name, tpType: l.tpType, qty: l.quantity, lat: l.latitude, lng: l.longitude
-      })));
+      debug('SETUP', 'Imported locations', importedLocations.length);
       setLocations(importedLocations);
       setStartId('');
-      // clear previous results if new data loaded
       setSolveResult(null);
       setSolveError('');
       e.target.value = '';
     } catch (error) {
-      console.error('Failed to import location points:', error);
-      setImportError(error.message || 'Failed to import location points');
+      debugError('SETUP', 'Import failed', error);
+      setImportError(error.message || 'Failed to import locations');
       e.target.value = '';
     }
   };
 
-  // --- Call backend to solve TP over OSM ---
   const handleSolveClick = async () => {
     setSolveError('');
     setSolveResult(null);
@@ -80,8 +72,6 @@ export default function SetupMode() {
         throw new Error('Need at least one Supply and one Demand location');
       }
 
-      // Use a small bbox so OSMnx work is quick (Melbourne CBD-ish).
-      // Format: [north, south, east, west]
       const reqBody = {
         supply_locations: supplies.map(l => ({
           latitude: l.latitude,
@@ -96,7 +86,7 @@ export default function SetupMode() {
         supply: supplies.map(l => Number(l.quantity || 0)),
         demand: demands.map(l => Number(l.quantity || 0)),
         network_config: {
-          bbox: [-37.8100, -37.8290, 144.9800, 144.9500],
+          bbox: [-37.8100, -37.8290, 144.9800, 144.9500], // just hardcoded melbourne for now
           network_type: "drive"
         },
         method: "vam+modi",
@@ -104,9 +94,8 @@ export default function SetupMode() {
         log: true
       };
 
-      // Abort after 120s to allow for OSM network processing (increased from 40s)
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 120000);
+      const timeoutId = setTimeout(() => controller.abort(), SOLVE_TIMEOUT);
 
       const res = await fetch(TP_OSM_SOLVE_API, {
         method: 'POST',
@@ -127,16 +116,14 @@ export default function SetupMode() {
 
       const data = await res.json();
       setSolveResult(data);
-      console.log('✅ TP OSM Solve Result:', data);
+      debug('SETUP', 'Solve completed', data.total_cost);
     } catch (err) {
-      console.error('Solve failed:', err);
-      let msg;
+      debugError('SETUP', 'Solve failed', err);
+      let msg = 'Solve failed';
       if (err?.name === 'AbortError') {
-        msg = 'Request timed out after 2 minutes. OSM network processing may take time. Please try again or check if backend is running.';
-      } else if (err?.message?.includes('user aborted')) {
-        msg = 'Request was aborted. This may be due to network issues or backend not responding. Please check if the backend server is running.';
-      } else {
-        msg = err?.message || 'Failed to solve transportation problem';
+        msg = 'Request timed out. Please try again.';
+      } else if (err?.message) {
+        msg = err.message;
       }
       setSolveError(msg);
     } finally {

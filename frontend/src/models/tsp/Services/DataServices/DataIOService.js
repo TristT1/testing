@@ -1,7 +1,4 @@
-/**
- * Data Import/Export Service
- * Handles functionality related to data file import/export
- */
+// TSP data import/export functions
 import { v4 as uuidv4 } from 'uuid';
 
 // Define LocationType constant directly to avoid circular imports
@@ -12,24 +9,24 @@ const LocationType = {
   WAYPOINT: 'waypoint'
 };
 
-/**
- * Export location points data as JSON file and download
- * @param {Array} locations - Array of location points
- * @param {string} filename - Filename, defaults to "locations.json"
- */
 export const exportLocationsToJson = (locations, filename = "locations.json") => {
   try {
-    // Format data for future import
+    // build the data structure
     const exportData = {
-      locations: locations.map(loc => ({
+      locations: [],
+      exportTime: new Date().toISOString()
+    };
+    
+    // process each location
+    for (const loc of locations) {
+      exportData.locations.push({
         id: loc.id,
         name: loc.name,
         latitude: loc.latitude,
         longitude: loc.longitude,
-        type: loc.type // Include point type information
-      })),
-      exportTime: new Date().toISOString()
-    };
+        type: loc.type // keep the type
+      });
+    }
     
     // Convert to JSON string
     const jsonString = JSON.stringify(exportData, null, 2);
@@ -58,11 +55,6 @@ export const exportLocationsToJson = (locations, filename = "locations.json") =>
   }
 };
 
-/**
- * Import location points data from JSON file
- * @param {File} file - Uploaded JSON file
- * @returns {Promise<Array>} - Parsed array of location points
- */
 export const importLocationsFromJson = (file) => {
   return new Promise((resolve, reject) => {
     try {

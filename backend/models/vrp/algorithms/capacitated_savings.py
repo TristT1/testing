@@ -5,37 +5,11 @@ from .base import VrpAlgorithm, calculate_distance
 from ..models import Location
 
 class CapacitatedSavingsAlgorithm(VrpAlgorithm):
-    """
-    Capacitated Clarke-Wright Savings Algorithm
-    
-    Extension of the classic savings algorithm to include vehicle capacity constraints:
-    1. Each location has a unit demand (1 unit of capacity)
-    2. Each vehicle has a maximum capacity (maximum number of points it can visit)
-    3. The algorithm dynamically determines the minimum number of vehicles needed based on capacity
-    
-    Key steps:
-    1. Create individual routes for each customer
-    2. Calculate savings from merging routes
-    3. Merge routes based on savings values, respecting capacity constraints
-    4. Determine minimum number of vehicles needed to serve all customers
-    """
+    """Clarke-Wright Savings algorithm with vehicle capacity constraints."""
     
     def solve(self, locations: List[Location], start_id: Optional[str] = None, 
               vehicle_count: int = 2, max_capacity: int = 0) -> Tuple[List[List[str]], float]:
-        """
-        Solve CVRP problem using Capacitated Clarke-Wright Savings algorithm
-        
-        Args:
-            locations: List of locations
-            start_id: Starting point/depot ID (optional)
-            vehicle_count: Initial number of vehicles (will be adjusted based on capacity)
-            max_capacity: Maximum number of points each vehicle can visit (excluding depot)
-                          If 0 or not specified, will default to unlimited capacity
-            
-        Returns:
-            vehicle_paths: List of path ID sequences for each vehicle
-            total_distance: Total distance in kilometers
-        """
+        """Solve CVRP using savings algorithm with capacity constraints."""
         if len(locations) < 2:
             self.path_metadata = []
             self.min_vehicles_needed = 0

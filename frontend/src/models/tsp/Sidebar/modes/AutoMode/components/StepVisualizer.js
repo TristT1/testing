@@ -2,17 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { generatePathSteps } from '../utils/stepGeneration';
 import '../../../styles/modes/autoMode.css';
 
-/**
- * Algorithm Step Visualization component
- * 
- * @param {Object} props
- * @param {Object} props.steps - Solve result object containing path data
- * @param {number} props.currentStepIndex - Current step index
- * @param {Function} props.onStepChange - Function to handle step change
- * @param {Array} props.locations - Array of location objects
- * @param {Function} props.onPathVisualizationChange - Function to update visible path
- * @returns {JSX.Element}
- */
+// Algorithm step visualization component
 const StepVisualizer = ({ 
   steps, 
   currentStepIndex, 

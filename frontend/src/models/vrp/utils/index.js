@@ -1,8 +1,4 @@
-/**
- * VRP Utils Module
- * Exports all utility functions
- */
-
-export { contextDebug, serviceDebug, vrpDebug } from './debug';
+// VRP utils exports
+// Utils consolidated to main utils folder
 
 

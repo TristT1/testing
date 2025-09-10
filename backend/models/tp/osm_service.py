@@ -1,10 +1,4 @@
-"""
-OSM Service for Transportation Problem
-====================================
-
-Provides real road network distance calculation functionality based on OpenStreetMap data
-Uses OSMnx library to obtain road network data and calculate shortest path distances
-"""
+# OSM service for transportation problem
 
 import osmnx as ox
 import networkx as nx
@@ -55,11 +49,7 @@ class OSMService:
     """OSM road network service class"""
     
     def __init__(self, cache_dir: str = "./cache/osm"):
-        """Initialize OSM service
-        
-        Args:
-            cache_dir: OSM data cache directory
-        """
+
         self.cache_dir = cache_dir
         self.graph = None
         self.nodes_gdf = None
@@ -71,17 +61,7 @@ class OSMService:
     def load_network_from_pbf(self, pbf_file: str, place_name: str = None, 
                              bbox: Tuple[float, float, float, float] = None,
                              network_type: str = "drive") -> OSMNetworkData:
-        """Load road network data from local PBF file
-        
-        Args:
-            pbf_file: PBF file path
-            place_name: Place name filter (optional)
-            bbox: Bounding box filter (north, south, east, west) (optional)
-            network_type: Network type
-            
-        Returns:
-            OSMNetworkData: Road network data object
-        """
+
         try:
             logger.info(f"Loading road network from PBF file: {pbf_file}")
             
@@ -159,14 +139,7 @@ class OSMService:
                 raise
 
     def load_cached_network(self, cache_filename: str = "melbourne_network.pkl") -> bool:
-        """Load network data from cache
 
-        Args:
-            cache_filename: Cache filename
-        
-        Returns:
-            bool: Whether successfully loaded
-        """
         import pickle
         cache_file = os.path.join(self.cache_dir, cache_filename)
         
@@ -188,15 +161,7 @@ class OSMService:
             return False
         
     def load_network_from_place(self, place_name: str, network_type: str = "drive") -> OSMNetworkData:
-        """Load road network data from place name
 
-        Args:
-            place_name: Place name (e.g. "Melbourne, Australia")
-            network_type: Network type ("drive", "walk", "bike", "all")
-        
-        Returns:
-            OSMNetworkData: Road network data object
-        """
         try:
             logger.info(f"Loading road network from place name: {place_name}")
             
@@ -229,15 +194,7 @@ class OSMService:
 
     def load_network_from_bbox(self, bbox: Tuple[float, float, float, float], 
                               network_type: str = "drive") -> OSMNetworkData:
-        """Load road network data from bounding box
 
-        Args:
-            bbox: Bounding box (north, south, east, west)
-            network_type: Network type
-        
-        Returns:
-            OSMNetworkData: Road network data object
-        """
         try:
             north, south, east, west = bbox
             logger.info(f"Loading road network from bounding box: {bbox}")
@@ -271,15 +228,7 @@ class OSMService:
 
     def calculate_distance_matrix(self, locations: List[Location], 
                                 weight: str = "length") -> List[List[float]]:
-        """Calculate real road network distance matrix between location points
-
-        Args:
-            locations: List of location points
-            weight: Weight type ("length", "travel_time")
-        
-        Returns:
-            List[List[float]]: Distance matrix
-        """
+  
         if self.graph is None:
             raise ValueError("Road network graph not loaded, please call load_network_* method first")
         
@@ -354,15 +303,7 @@ class OSMService:
         return distance_matrix
         
     def calculate_route_paths(self, locations: List[Location], allocations: List[List[float]]) -> List[dict]:
-        """Calculate specific transportation routes
 
-        Args:
-            locations: All location points (supply points + demand points)
-            allocations: Allocation matrix [supply_point][demand_point] = transport_quantity
-        
-        Returns:
-            List of route information
-        """
         routes = []
         
         try:
@@ -435,16 +376,7 @@ class OSMService:
     
     def get_shortest_path(self, start: Location, end: Location, 
                          weight: str = "length") -> Optional[List[Tuple[float, float]]]:
-        """Get shortest path coordinate sequence between two points
-        
-        Args:
-            start: Start location
-            end: End location
-            weight: Weight type
-            
-        Returns:
-            Optional[List[Tuple[float, float]]]: Path coordinate list, returns None if no path exists
-        """
+
         if self.graph is None:
             raise ValueError("Road network graph not loaded")
             
@@ -474,9 +406,6 @@ class OSMService:
     
     def export_network_geojson(self) -> Dict[str, Any]:
         """Export road network as GeoJSON format
-        
-        Returns:
-            Dict[str, Any]: Road network data in GeoJSON format
         """
         if self.edges_gdf is None:
             raise ValueError("Road network edge data not loaded")
@@ -487,13 +416,6 @@ class OSMService:
     
     def _euclidean_distance(self, loc1: Location, loc2: Location) -> float:
         """Calculate Euclidean distance between two points (as fallback)
-        
-        Args:
-            loc1: Location 1
-            loc2: Location 2
-            
-        Returns:
-            float: Distance (meters)
         """
         # Use haversine formula to calculate surface distance on Earth
         from math import radians, cos, sin, asin, sqrt
@@ -511,12 +433,6 @@ class OSMService:
     
     def _find_nearest_node_by_distance(self, location: Location) -> Optional[int]:
         """Find nearest node by calculating geographic distance
-        
-        Args:
-            location: Location object
-            
-        Returns:
-            Nearest node ID, returns None if failed
         """
         try:
             min_distance = float('inf')
@@ -552,12 +468,7 @@ class OSMService:
     
     def _manual_nearest_node_search(self, location: Location) -> int:
         """Manual search fallback method for nearest node
-        
-        Args:
-            location: Location object
-            
-        Returns:
-            Node ID
+
         """
         try:
             # Use larger sample for search

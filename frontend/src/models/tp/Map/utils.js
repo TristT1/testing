@@ -1,5 +1,3 @@
-import { mapDebug } from '../utils/debug';
-
 // Calculate midpoint between two points
 export const calculateMidpoint = (point1, point2) => {
   return [

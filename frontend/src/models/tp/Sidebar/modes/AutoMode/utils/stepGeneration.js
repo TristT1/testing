@@ -1,14 +1,4 @@
-/**
- * Utilities for generating algorithm steps from path data
- */
-
-/**
- * Generates detailed steps for visualization based on algorithm result
- * 
- * @param {Object} result - The algorithm result with path data
- * @param {Array} locations - Location points array
- * @returns {Array} - Array of step objects for visualization
- */
+// Generate steps for algorithm visualization
 export const generatePathSteps = (result, locations) => {
   if (!result || !result.path || !result.path.length || !locations.length) {
     return [];

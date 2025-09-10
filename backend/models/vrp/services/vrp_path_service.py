@@ -14,13 +14,6 @@ class VrpPathService:
     def calculate_path_distance(path: List[str], locations: List) -> float:
         """
         Calculate path distance
-        
-        Args:
-            path: Sequence of path IDs
-            locations: List of locations
-            
-        Returns:
-            Path distance in kilometers
         """
         if not path or len(path) < 2:
             return 0
@@ -45,12 +38,6 @@ class VrpPathService:
     def get_locations_from_params(params: VrpParams) -> List[Location]:
         """
         Get location list from request parameters, supports both standard list and GeoJSON format
-        
-        Args:
-            params: VRP request parameters
-            
-        Returns:
-            Location list
         """
         logger = logging.getLogger(__name__)
         

@@ -3,11 +3,7 @@
  * Provides utilities for vehicle path management
  */
 
-/**
- * Calculates total distance for all vehicle paths
- * @param {Array} vehiclePaths - Array of vehicle path objects
- * @returns {number} - Total distance
- */
+
 export const calculateTotalVehiclePathsDistance = (vehiclePaths) => {
   if (!vehiclePaths || !Array.isArray(vehiclePaths)) {
     return 0;
@@ -18,12 +14,6 @@ export const calculateTotalVehiclePathsDistance = (vehiclePaths) => {
   }, 0);
 };
 
-/**
- * Get vehicle path by ID
- * @param {Array} vehiclePaths - Array of vehicle path objects
- * @param {string|number} vehicleId - Vehicle ID to find
- * @returns {Object|null} - Found vehicle path or null
- */
 export const getVehiclePathById = (vehiclePaths, vehicleId) => {
   if (!vehiclePaths || !Array.isArray(vehiclePaths) || vehiclePaths.length === 0) {
     return null;
@@ -32,11 +22,7 @@ export const getVehiclePathById = (vehiclePaths, vehicleId) => {
   return vehiclePaths.find(vp => vp.vehicle_id.toString() === vehicleId.toString()) || null;
 };
 
-/**
- * Convert vehicle paths to GeoJSON format for map display
- * @param {Array} vehiclePaths - Array of vehicle path objects
- * @returns {Object} - GeoJSON FeatureCollection
- */
+
 export const vehiclePathsToGeoJson = (vehiclePaths) => {
   if (!vehiclePaths || !Array.isArray(vehiclePaths) || vehiclePaths.length === 0) {
     return {

@@ -4,7 +4,7 @@ import { NavigatingAway, useNavigation } from './TpNavigation';
 import Sidebar from '../Sidebar/Sidebar';
 import TpMap from '../Map';
 import { useTp } from '../context/TpContext';
-import { tpMemoryManager } from '../utils/memoryManager';
+// import { tpMemoryManager } from '../utils/memoryManager';
 
 /**
  * Main TP page component
@@ -26,12 +26,12 @@ export default function TpPage() {
     isNavigatingRef.current = false;
     
     // [Text]
-    tpMemoryManager.initialize();
+    // tpMemoryManager.initialize();
     
     return () => {
       isMountedRef.current = false;
       // [Text]
-      tpMemoryManager.cleanup();
+      // tpMemoryManager.cleanup();
     };
   }, [isMountedRef, isNavigatingRef]);
 

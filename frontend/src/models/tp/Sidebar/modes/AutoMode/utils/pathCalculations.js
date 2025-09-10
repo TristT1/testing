@@ -1,12 +1,5 @@
 // Path calculation utility functions
 
-/**
- * Calculate distance between two geographic points
- * 
- * @param {Object} point1 - First point with latitude and longitude
- * @param {Object} point2 - Second point with latitude and longitude
- * @returns {number} - Distance in kilometers
- */
 export const calculateDistance = (point1, point2) => {
   const R = 6371; // Earth radius in kilometers
   const dLat = (point2.latitude - point1.latitude) * Math.PI / 180;
@@ -19,13 +12,6 @@ export const calculateDistance = (point1, point2) => {
   return R * c;
 };
 
-/**
- * Calculate total distance of a path based on location IDs
- * 
- * @param {Array} pathIds - Array of location IDs
- * @param {Array} locations - Array of location objects
- * @returns {number} - Total distance in kilometers
- */
 export const calculatePathDistance = (pathIds, locations) => {
   if (!pathIds || pathIds.length < 2 || !locations || locations.length === 0) {
     return 0;
@@ -49,15 +35,6 @@ export const calculatePathDistance = (pathIds, locations) => {
   return totalDistance;
 };
 
-/**
- * Calculate distances from current point to all other points
- * 
- * @param {Array} locations - Array of location objects
- * @param {string} currentPointId - ID of current point
- * @param {Array} visitedPointIds - Array of visited point IDs
- * @param {string} nextPointId - ID of next point (optional)
- * @returns {Array} - Sorted array of distance objects
- */
 export const calculateDistancesList = (locations, currentPointId, visitedPointIds, nextPointId) => {
   const currentPoint = locations.find(loc => loc.id === currentPointId);
   if (!currentPoint) return [];

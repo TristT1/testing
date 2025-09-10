@@ -22,10 +22,6 @@ import { useUnifiedPathManager } from './hooks/useUnifiedPathManager';
 // Import VRP context
 import { useVrp } from '../context/VrpContext';
 
-// Import utilities
-import { mapDebug } from '../utils/debug';
-import { vrpMemoryManager } from '../utils/memoryManager';
-// Debug imports removed - issue resolved
 
 // Import unified styles
 import './styles/index.js';
@@ -87,28 +83,7 @@ export default function MapComponent() {
     isMountedRef
   } = useMapState(showDistanceLabels);
   
-  // Initialize memory management and register map
-  useEffect(() => {
-    const cleanup = vrpMemoryManager.initialize();
-    
-    return () => {
-      cleanup();
-      vrpMemoryManager.cleanup();
-    };
-  }, []);
-
-  // Register map instance for memory tracking
-  useEffect(() => {
-    if (map.current && mapReady) {
-      vrpMemoryManager.registerMap(map.current);
-    }
-    
-    return () => {
-      if (map.current) {
-        vrpMemoryManager.unregisterMap(map.current);
-      }
-    };
-  }, [map, mapReady]);
+  // Simple cleanup for student project
 
   // Register map reference for jump-to-location functionality
   useEffect(() => {
@@ -228,13 +203,11 @@ export default function MapComponent() {
     // Add map click handler if adding points by clicking is enabled
     if (isMapClickAddPointEnabled(currentMode, setupSubmode)) {
       map.current.on('click', mapClickHandler);
-      vrpMemoryManager.registerEventListener(map.current, 'click', mapClickHandler);}
-    
+    }
     // Add point click handler if point selection is enabled
-    if (isPointSelectionEnabled(currentMode)) {if (mapPointSelectCallback) {// Create and attach point click handler
-        map.current.on('click', pointClickHandler);
-        vrpMemoryManager.registerEventListener(map.current, 'click', pointClickHandler);
-      } else {}
+    if (isPointSelectionEnabled(currentMode) && mapPointSelectCallback) {
+      // Create and attach point click handler
+      map.current.on('click', pointClickHandler);
     }
     
     // Mark that event listeners have been added
@@ -246,7 +219,8 @@ export default function MapComponent() {
         // Remove specific event listeners
         map.current.off('click', map.current._mapClickHandler);
         map.current.off('click', map.current._pointClickHandler);
-        map.current._hasClickListeners = false;}
+        map.current._hasClickListeners = false;
+      }
     };
   }, [map, mapReady, currentMode, setupSubmode, mapClickHandler, pointClickHandler, mapPointSelectCallback]);
   

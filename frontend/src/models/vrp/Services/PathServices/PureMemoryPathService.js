@@ -1,22 +1,12 @@
-/**
- * Pure Memory Path Management Service
- * Simplified path management like TSP - no file persistence
- * All path data exists only in memory state
- */
+// Simple memory-based path management for VRP
 import { useState, useCallback, useRef } from 'react';
-import { contextDebug } from '../../utils/debug';
 import { 
   isAutoMode, 
   isCustomMode, 
   isSetupMode
 } from '../ModeServices/ModeServices';
 
-/**
- * Pure Memory Path Management Hook
- * Handles path setting and saving only in memory (like TSP)
- * @param {Array} locations - Array of location points
- * @returns {Object} Object containing path states and operation functions
- */
+// Hook for memory-based path management
 export const usePureMemoryPathManagement = (locations) => {
   // Path storage for different path modes - pure memory
   const [autoPath, setAutoPath] = useState([]);

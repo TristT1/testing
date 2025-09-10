@@ -5,24 +5,10 @@ from ..models import Location
 from .nearest_neighbor import NearestNeighborAlgorithm
 
 class TwoOptAlgorithm(TspAlgorithm):
-    """
-    2-opt Algorithm Implementation
-    Optimizes path by swapping two edges in the path
-    First uses Nearest Neighbor algorithm to build initial solution, then applies 2-opt optimization
-    """
+    """2-opt optimization algorithm."""
     
     def solve(self, locations: List[Location], start_id: Optional[str] = None) -> Tuple[List[str], float]:
-        """
-        Solve TSP using 2-opt algorithm
-        
-        Args:
-            locations: List of locations
-            start_id: Starting point ID (optional)
-            
-        Returns:
-            path_ids: Sequence of path IDs
-            total_distance: Total distance in kilometers
-        """
+
         if len(locations) < 2:
             return [locations[0].id] if locations else [], 0
         

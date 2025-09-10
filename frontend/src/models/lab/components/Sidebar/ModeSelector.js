@@ -1,51 +1,8 @@
-/**
- * @fileoverview Laboratory Mode Selection Component
- * 
- * This module provides the mode selection interface for the LogiSim
- * laboratory environment. It includes:
- * - Mode switching controls
- * - Detailed help information
- * - Mode-specific actions
- * - Visual feedback
- * 
- * The component manages mode state and provides comprehensive
- * help documentation for users.
- * 
- * @module ModeSelector
- * @requires react
- */
+// Mode selection component for lab
 
 import React, { useState } from 'react';
 
-/**
- * @typedef {Object} ModeSelectorHelpProps
- * @property {Function} onClose - Help overlay close handler
- */
-
-/**
- * Help information overlay component
- * 
- * This component provides comprehensive documentation about
- * the available operation modes and their features. It includes:
- * - Mode descriptions
- * - Available operations
- * - Usage tips
- * - Key concepts
- * 
- * Styling:
- * - Uses 'help-overlay' for modal container
- * - Uses 'help-content' for content wrapper
- * - Uses 'help-text' for documentation
- * - Provides close button with 'close-button' class
- * 
- * @component
- * @param {ModeSelectorHelpProps} props - Component properties
- * 
- * @example
- * return (
- *   <ModeSelectorHelp onClose={() => setShowHelp(false)} />
- * );
- */
+// Help overlay for mode selection
 const ModeSelectorHelp = ({ onClose }) => {
   return (
     <div className="help-overlay">
@@ -95,68 +52,12 @@ const ModeSelectorHelp = ({ onClose }) => {
   );
 };
 
-/**
- * @typedef {Object} Modes
- * @property {string} VIEW - View mode identifier
- * @property {string} EDIT - Edit mode identifier
- */
 
-/**
- * @typedef {Object} ModeSelectorProps
- * @property {string} mode - Current operation mode
- * @property {Modes} modes - Available operation modes
- * @property {Function} onModeChange - Mode change handler
- * @property {Function} handleResetGraph - Graph reset handler
- */
-
-/**
- * Mode selection component with help documentation
- * 
- * This component provides the interface for switching between
- * operation modes in the laboratory environment. Features:
- * 
- * 1. Mode Selection
- *    - View/Edit mode toggle
- *    - Visual feedback for current mode
- *    - Mode-specific actions
- * 
- * 2. Help System
- *    - Comprehensive documentation
- *    - Usage guidelines
- *    - Interactive overlay
- * 
- * 3. Graph Management
- *    - Reset functionality in edit mode
- *    - State preservation
- * 
- * Styling:
- * - Uses 'sidebar-section' for container
- * - Uses 'section-header' for title area
- * - Uses 'mode-toggle' for button group
- * - Uses 'mode-button' for mode buttons
- * - Provides 'active' state for current mode
- * 
- * @component
- * @param {ModeSelectorProps} props - Component properties
- * 
- * @example
- * return (
- *   <ModeSelector
- *     mode="view"
- *     modes={{ VIEW: 'view', EDIT: 'edit' }}
- *     onModeChange={handleModeChange}
- *     handleResetGraph={resetGraph}
- *   />
- * );
- */
 const ModeSelector = ({ mode, modes, onModeChange, handleResetGraph }) => {
   // State for help overlay visibility
   const [showHelp, setShowHelp] = useState(false);
   
-  /**
-   * Toggles help overlay visibility
-   * Controls the display of the comprehensive help documentation
-   */
+  
   const toggleHelp = () => {
     setShowHelp(!showHelp);
   };

@@ -13,16 +13,6 @@ class TspService:
     def solve(self, params: TspParams, group_id: str = None) -> RouteResult:
         """
         Solve TSP problem and return result
-        
-        Args:
-            params: TSP request parameters
-            group_id: Group ID for saving path
-            
-        Returns:
-            RouteResult: Contains path, distance, time and GeoJSON
-            
-        Raises:
-            ValueError: When input data is invalid
         """
         # Parameter validation is handled by Pydantic model
         
@@ -80,13 +70,6 @@ class TspService:
     def save_auto_path(path: List[str], distance: float) -> Dict[str, Any]:
         """
         Save TSP automatic path to session - Using new storage architecture
-        
-        Args:
-            path: Sequence of node IDs
-            distance: Path distance
-            
-        Returns:
-            Saved path data
         """
         path_data = {
             "path": path,
@@ -106,16 +89,6 @@ class TspService:
                         geojson: Dict = None, metadata: Dict = None) -> Dict[str, Any]:
         """
         Save TSP custom path to session and optionally to permanent storage
-        
-        Args:
-            path: Sequence of node IDs
-            distance: Path distance
-            group_id: Optional group ID for permanent storage
-            geojson: Optional GeoJSON data
-            metadata: Optional metadata
-            
-        Returns:
-            Saved path data
         """
         path_data = {
             "path": path,

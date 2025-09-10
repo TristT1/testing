@@ -12,11 +12,6 @@ const LocationType = {
   WAYPOINT: 'waypoint'
 };
 
-/**
- * Export location points data as JSON file and download
- * @param {Array} locations - Array of location points
- * @param {string} filename - Filename, defaults to "locations.json"
- */
 export const exportLocationsToJson = (locations, filename = "locations.json") => {
   try {
     // Format data for future import
@@ -58,11 +53,6 @@ export const exportLocationsToJson = (locations, filename = "locations.json") =>
   }
 };
 
-/**
- * Import location points data from JSON file
- * @param {File} file - Uploaded JSON file
- * @returns {Promise<Array>} - Parsed array of location points
- */
 export const importLocationsFromJson = (file) => {
   return new Promise((resolve, reject) => {
     try {
@@ -112,12 +102,6 @@ export const importLocationsFromJson = (file) => {
   });
 };
 
-/**
- * Import location points from CSV file for TP module
- * Expected CSV format: Number,Type,Quantity,Address,Latitude,Longitude
- * @param {File} file - CSV file object
- * @returns {Promise<Array>} - Promise resolving to array of location points
- */
 export const importLocationsFromCsv = async (file) => {
   try {
     if (!file) {

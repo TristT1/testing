@@ -1,5 +1,4 @@
 import { useRef, useCallback, useEffect } from 'react';
-import { clearSessionPaths } from '../../../Services/UtilityServices';
 
 /**
  * Vehicle Path Sync Hook
@@ -65,8 +64,7 @@ export const useVehiclePathSync = ({
       if (onlyStartPoints) {
         // Clear paths but keep vehicle path info
         setPath([]);
-        // Clear session storage without blocking
-        clearSessionPaths().catch(err => console.error('[SYNC] Failed to clear session paths:', err));
+        // Note: Session clearing optimized - will be handled during confirmation
       } else if (allPathIds.length > 1) {
         // Direct update without delay
         setPath([...allPathIds]);

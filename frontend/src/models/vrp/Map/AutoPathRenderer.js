@@ -1,94 +1,92 @@
 import { AUTO_PATH_SOURCE } from './constants';
 import { safeSetSourceData } from './utils';
+import { debug } from '../../../utils/debug';
 
-import { smartRefreshManager } from '../utils/smartRefresh';
+// Simple GeoJSON conversion
+const pathToGeoJSON = (path, locations) => {
+  if (!path || path.length === 0) {
+    return { type: 'FeatureCollection', features: [] };
+  }
 
-/**
- * Update auto path data on the map
- */
+  if (path.vehiclePaths) {
+    // Multi-vehicle path
+    return { 
+      type: 'FeatureCollection', 
+      features: path.vehiclePaths.map(vehicle => ({
+        type: 'Feature',
+        properties: { 
+          color: vehicle.color || '#1f77b4',
+          vehicleId: vehicle.vehicle_id 
+        },
+        geometry: {
+          type: 'LineString',
+          coordinates: vehicle.path.map(point => {
+            // Handle different point formats
+            if (point.lng !== undefined && point.lat !== undefined) {
+              return [point.lng, point.lat];
+            } else if (point.longitude !== undefined && point.latitude !== undefined) {
+              return [point.longitude, point.latitude];
+            } else if (typeof point === 'string') {
+              // If point is an ID, find the location
+              const location = locations.find(loc => loc.id === point);
+              return location ? [location.longitude, location.latitude] : null;
+            }
+            return null;
+          }).filter(Boolean)
+        }
+      }))
+    };
+  } else {
+    // Single path
+    const coordinates = path
+      .map(id => locations.find(loc => loc.id === id))
+      .filter(Boolean)
+      .map(loc => [loc.longitude, loc.latitude]);
+      
+    return {
+      type: 'FeatureCollection',
+      features: [{
+        type: 'Feature',
+        properties: { color: '#1f77b4' },
+        geometry: { type: 'LineString', coordinates }
+      }]
+    };
+  }
+};
+
+// Update auto path on map
 export const updateAutoPath = ({
   map,
   mapReady,
   sourcesReady,
   autoPath,
   locations,
-  shouldShowAutoPath,
-  forceRefresh = false
+  shouldShowAutoPath
 }) => {
-  // Debug logging for auto path update
-  console.log('updateAutoPath called', {
+  debug('VRP-AUTO', 'Updating auto path', { 
     pathLength: Array.isArray(autoPath) ? autoPath.length : 0,
     hasVehiclePaths: Boolean(autoPath?.vehiclePaths),
-    forceRefresh
+    vehiclePathsCount: autoPath?.vehiclePaths?.length || 0,
+    shouldShowAutoPath,
+    mapReady,
+    sourcesReady
   });
 
-  // Smart refresh decision
-  const refreshDecision = smartRefreshManager.shouldRefreshPath(
-    'auto', 
-    autoPath, 
-    locations,
-    { shouldShow: shouldShowAutoPath }
-  );
-
-  if (!shouldShowAutoPath || !autoPath) {
-    // If auto path should not be shown or path is empty, clear the path
-    if (mapReady && sourcesReady) {
-      const emptyGeoJSON = {
-        type: 'FeatureCollection',
-        features: [],
-        properties: { pathType: 'auto' }
-      };
-      safeSetSourceData(map, mapReady, sourcesReady, AUTO_PATH_SOURCE, emptyGeoJSON);
-    }
-
-    return;
-  }
-  
   if (!map || !mapReady || !sourcesReady) {
+    debug('VRP-AUTO', 'Map not ready');
     return;
   }
 
-  // Skip update if data hasn't changed and we have cached data
-  if (!forceRefresh && !refreshDecision.needsRefresh && refreshDecision.useCache) {
-
-    const cachedData = refreshDecision.cachedGeoJSON;
-    safeSetSourceData(map, mapReady, sourcesReady, AUTO_PATH_SOURCE, cachedData);
-
+  if (!shouldShowAutoPath || !autoPath || autoPath.length === 0) {
+    safeSetSourceData(map, mapReady, sourcesReady, AUTO_PATH_SOURCE, { type: 'FeatureCollection', features: [] });
     return;
   }
-  
+
   try {
-    // Ensure correct data structure for multi-vehicle paths
-    let pathDataForConversion = autoPath;
-    if (Array.isArray(autoPath) && autoPath.vehiclePaths) {
-      // If it's an array with vehiclePaths property, use it as an object
-      pathDataForConversion = {
-        vehiclePaths: autoPath.vehiclePaths,
-        path: autoPath
-      };
-    }
-    
-    // Use smart refresh manager to convert path to GeoJSON with caching
-    const pathData = smartRefreshManager.pathToGeoJSON(
-      pathDataForConversion, 
-      locations, 
-      'auto', 
-      refreshDecision.dataHash
-    );
-
-    if (pathData.features.length === 0) {
-      return;
-    }
-    
-    // Update auto path data
+    const pathData = pathToGeoJSON(autoPath, locations);
     safeSetSourceData(map, mapReady, sourcesReady, AUTO_PATH_SOURCE, pathData);
-
-  } catch (err) {
-
+    debug('VRP-AUTO', 'Auto path updated successfully');
+  } catch (error) {
+    debug('VRP-AUTO', 'Error updating auto path', error);
   }
-
 };
-
-// Multi-vehicle and single-vehicle auto path rendering is now handled 
-// by the smartRefreshManager.pathToGeoJSON method for better performance
-// and caching capabilities. 

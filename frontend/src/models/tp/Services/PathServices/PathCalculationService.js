@@ -3,19 +3,11 @@
  * Provides pure function utilities for path distance calculations
  */
 
-/**
- * Format distance with two decimal places
- */
+
 export const formatDistance = (distance) => {
   return parseFloat(distance).toFixed(2);
 };
 
-/**
- * Calculate total path distance (for TSP problem)
- * @param {Array} path - Path ID sequence
- * @param {Array} locations - Array of location points
- * @returns {number} - Total distance (kilometers)
- */
 export const calculatePathDistance = (path, locations) => {
   if (!path || path.length < 2 || !locations || locations.length === 0) {
     return 0;
@@ -43,14 +35,6 @@ export const calculatePathDistance = (path, locations) => {
   return totalDistance;
 };
 
-/**
- * Calculate Haversine distance between two points (spherical distance)
- * @param {number} lat1 - Latitude of first point
- * @param {number} lon1 - Longitude of first point
- * @param {number} lat2 - Latitude of second point
- * @param {number} lon2 - Longitude of second point
- * @returns {number} - Distance (kilometers)
- */
 export const haversineDistance = (lat1, lon1, lat2, lon2) => {
   // Convert degrees to radians
   function toRad(x) {

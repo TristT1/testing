@@ -8,6 +8,7 @@ import PathActions from './components/PathActions';
 import { findPointById } from './utils/pathOperations';
 import { areAllPointsSelected } from './utils/pathOperations';
 import { isCustomMode, saveCustomPathToPermanent, calculatePathDistance } from '../../../Services';
+import { debug } from '../../../../../utils/debug';
 import { useTsp } from '../../../context/TspContext';
 import '../../styles/modes/customMode.css';
 
@@ -265,12 +266,15 @@ export default function CustomMode() {
       // Save to permanent storage
       try {
         const distance = calculatePathDistance(pathIds, locations);
-
         const result = await saveCustomPathToPermanent(pathIds, distance);
-
+        debug('TSP-CUSTOM', 'Custom path saved successfully', { 
+          pathLength: pathIds.length, 
+          distance: distance.toFixed(2) + 'km',
+          pathId: result.id 
+        });
       } catch (error) {
-        console.error('[CUSTOM-MODE] Failed to save custom path to permanent storage:', error);
-        // [Text]，[Text]
+        debug('TSP-CUSTOM', 'Failed to save custom path to permanent storage', error);
+        // Continue anyway - path is still valid in memory
       }
     }
   }, [customPath, updatePathThrottled, locations, startId]);

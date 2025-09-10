@@ -1,31 +1,15 @@
-"""
-Performance Monitoring Service
-Tracks service performance and provides insights into system behavior.
-Ensures optimal response times and helps identify potential improvements.
-"""
+# Simple request logging middleware
 
 from fastapi import Request
 import time
 import logging
 from typing import Callable, Awaitable
 
-# Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 async def logging_middleware(request: Request, call_next: Callable[[Request], Awaitable]):
-    """
-    Monitors service performance and tracks request processing.
-    
-    Features:
-    - Measures response times for all operations
-    - Tracks request progress and completion
-    - Provides performance metrics in response headers
-    - Maintains detailed activity logs
-    
-    Performance Metrics:
-    - X-Process-Time: Time taken to process the request (in seconds)
-    """
+    """Log requests and add timing info"""
     start_time = time.time()
     
     # Track request initiation

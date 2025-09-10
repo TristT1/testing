@@ -1,7 +1,4 @@
-/**
- * Vehicle API Service
- * Handles interactions with backend APIs related to vehicles
- */
+// VRP API service functions
 import axios from 'axios';
 import { 
   VRP_SOLVE_API, 
@@ -11,11 +8,7 @@ import {
 // Import unified color management system
 import { globalColorManager } from '../../utils/ColorManager';
 
-/**
- * Convert locations to GeoJSON format
- * @param {Array} locations - Array of location objects
- * @returns {Object} - GeoJSON FeatureCollection
- */
+// Convert locations to GeoJSON
 const convertLocationsToGeoJson = (locations) => {
   return {
     type: 'FeatureCollection',
@@ -33,11 +26,7 @@ const convertLocationsToGeoJson = (locations) => {
   };
 };
 
-/**
- * Format locations to backend API expected format
- * @param {Array} locations - Array of location objects
- * @returns {Array} - Formatted location objects
- */
+// Format locations for API
 const formatLocationsForApi = (locations) => {
   return locations.map(loc => ({
     id: loc.id,
@@ -47,12 +36,7 @@ const formatLocationsForApi = (locations) => {
   }));
 };
 
-/**
- * Process vehicle path data from API response
- * @param {Object} responseData - API response data
- * @param {Array} locations - Original location objects
- * @returns {Object} - Processed result containing paths and metadata
- */
+// Process vehicle path data from API response
 const processVehiclePathsFromResponse = (responseData, locations) => {
   const isVrp = responseData.geojson?.properties?.is_vrp || false;
   const vehiclePathData = responseData.vehicle_paths || [];
@@ -91,7 +75,7 @@ const processVehiclePathsFromResponse = (responseData, locations) => {
   // Ensure path property is always a valid array
   const path = Array.isArray(responseData.path) ? responseData.path : [];
   if (!Array.isArray(responseData.path)) {
-    console.warn('Warning: API response path is not an array:', responseData.path);
+    console.warn('Got weird path data back from API:', responseData.path);
   }
   
   return {
@@ -108,12 +92,7 @@ const processVehiclePathsFromResponse = (responseData, locations) => {
   };
 };
 
-/**
- * Map path IDs to location objects
- * @param {Array} pathIds - Array of location IDs
- * @param {Array} locations - Array of location objects
- * @returns {Array} - Array of location objects in path
- */
+// Map IDs to location objects
 const mapPathIdsToLocations = (pathIds, locations) => {
   if (!pathIds || !Array.isArray(pathIds)) {
     return [];
@@ -127,16 +106,7 @@ const mapPathIdsToLocations = (pathIds, locations) => {
     .filter(Boolean); // Filter out null values
 };
 
-/**
- * Solve VRP problem
- * @param {string} groupId - Group ID
- * @param {Array} locations - Array of location points
- * @param {string} startId - Start point ID (optional)
- * @param {string} algorithm - Algorithm name (optional, defaults to "capacitated_savings")
- * @param {boolean} useGeoJson - Whether to use GeoJSON format for location data (optional, defaults to true)
- * @param {number} maxCapacity - Maximum capacity per vehicle (optional, defaults to 0 = unlimited)
- * @returns {Object} - Result containing path, distance and time
- */
+// Solve VRP problem
 export const solveVrp = async (groupId, locations, startId = null, algorithm = "capacitated_savings", useGeoJson = true, maxCapacity = 0) => {
   try {
     // Build request parameters
@@ -158,16 +128,7 @@ export const solveVrp = async (groupId, locations, startId = null, algorithm = "
   }
 };
 
-/**
- * Build VRP request parameters
- * @param {string} groupId - Group ID
- * @param {Array} locations - Array of location points
- * @param {string} startId - Start point ID
- * @param {string} algorithm - Algorithm name
- * @param {boolean} useGeoJson - Whether to use GeoJSON format
- * @param {number} maxCapacity - Maximum capacity per vehicle
- * @returns {Object} - Request parameters object
- */
+// Build VRP request parameters
 const buildVrpRequestParams = (groupId, locations, startId, algorithm, useGeoJson, maxCapacity) => {
   const requestParams = {
     group_id: groupId,
@@ -192,11 +153,7 @@ const buildVrpRequestParams = (groupId, locations, startId, algorithm, useGeoJso
   return requestParams;
 };
 
-/**
- * Call VRP API with request parameters
- * @param {Object} requestParams - Request parameters
- * @returns {Object} - API response
- */
+// Call VRP API
 const callVrpApi = async (requestParams) => {
   try {
     return await axios.post(VRP_SOLVE_API, requestParams);
@@ -212,11 +169,7 @@ const getVehicleColor = (vehicleId, vehicleData = {}) => {
   return globalColorManager.getVehicleColor(vehicleId, vehicleData);
 };
 
-/**
- * Get VRP available algorithm information
- * Returns all available algorithms and their details
- * @returns {Object} - Object containing list of available algorithms and algorithm details
- */
+// Get VRP available algorithms
 export const getVrpAlgorithms = async () => {
   try {
     const response = await axios.get(VRP_ALGORITHMS_API);

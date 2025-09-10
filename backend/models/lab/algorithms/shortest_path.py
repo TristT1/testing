@@ -1,8 +1,4 @@
-"""
-Shortest Path Algorithms Implementation Module
-Contains implementations of various shortest path algorithms including Dijkstra's algorithm.
-This module provides efficient path finding solutions for weighted graphs.
-"""
+# Shortest path algorithms implementation
 
 import heapq
 from typing import Dict, List, Tuple, Optional, Any
@@ -13,20 +9,7 @@ def dijkstra_shortest_path(
     end: int,
     nodes_ids: List[int]
 ) -> Tuple[Dict[int, float], Dict[int, Optional[int]], List[Dict[str, Any]]]:
-    """
-    Calculate the shortest path from start to end using Dijkstra's algorithm.
-    
-    Args:
-        graph: Graph represented as an adjacency list, format: {node_id: [(neighbor_id, weight), ...]}
-        start: Starting node ID
-        end: Target node ID
-        nodes_ids: List of all node IDs
-        
-    Returns:
-        distances: Dictionary mapping each node to its shortest distance from start
-        previous: Dictionary mapping each node to its predecessor in the shortest path
-        steps: List of dictionaries containing step-by-step calculation information
-    """
+
     # Initialize distances and previous nodes
     distances = {node_id: float("inf") for node_id in nodes_ids}
     previous = {}
@@ -97,14 +80,6 @@ def reconstruct_path(
 ) -> List[int]:
     """
     Reconstruct the path from start to end using the predecessor information.
-    
-    Args:
-        previous: Dictionary mapping each node to its predecessor in the shortest path
-        start: Starting node ID
-        end: Target node ID
-        
-    Returns:
-        path: List of nodes representing the path from start to end
     """
     path = []
     current = end

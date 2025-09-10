@@ -14,7 +14,6 @@ import { useTsp } from '../context/TspContext';
 import { useMapInitialization } from './hooks/useMapInitialization';
 import { useMapInteractions } from './hooks/useMapInteractions';
 import { useMapData } from './hooks/useMapData';
-// import { mapDebug } from '../utils/debug'; // Commented out as it's not used
 import './styles/index.js';
 
 /**

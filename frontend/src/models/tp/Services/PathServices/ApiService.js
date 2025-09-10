@@ -1,7 +1,4 @@
-/**
- * TP Path API Service
- * Handles interactions with backend TP (Transportation Problem) APIs
- */
+// TP API calls
 import axios from 'axios';
 import { 
   TP_SOLVE_API,
@@ -11,16 +8,7 @@ import {
   TP_OSM_NETWORK_GEOJSON_API
 } from '../../../../config';
 
-/**
- * Solve TP problem
- * @param {Array} costs - Cost matrix (2D array)
- * @param {Array} supply - Supply array
- * @param {Array} demand - Demand array
- * @param {string} method - Solver method (vam, nwc, minimum_cost)
- * @param {Array} forbidden - Forbidden routes (optional, array of [i,j] pairs)
- * @param {boolean} log - Enable logging (optional)
- * @returns {Object} - Result containing allocations, total cost and steps
- */
+// Solve transportation problem
 export const solveTp = async (costs, supply, demand, method = "vam", forbidden = null, log = false) => {
   try {
     const requestData = {
@@ -59,10 +47,7 @@ export const solveTp = async (costs, supply, demand, method = "vam", forbidden =
   }
 };
 
-/**
- * Get TP available methods information
- * @returns {Array} - Array of method objects
- */
+// Get TP available methods
 export const getTpMethods = async () => {
   try {
     // TP methods are typically hardcoded as they are well-defined
@@ -70,7 +55,7 @@ export const getTpMethods = async () => {
       { 
         name: 'vam', 
         display_name: 'Vogel\'s Approximation Method', 
-        description: 'VAM heuristic method for better initial solution' 
+        description: 'VAM method for transportation problems' 
       },
       { 
         name: 'nwc', 
@@ -90,11 +75,7 @@ export const getTpMethods = async () => {
   }
 };
 
-/**
- * Delete path
- * @param {string} pathId - Path ID
- * @returns {boolean} - Whether deletion was successful
- */
+// Delete path by ID
 export const deletePath = async (pathId) => {
   try {
     const response = await axios.delete(DELETE_PATH_API(pathId));
@@ -111,13 +92,7 @@ export const deletePath = async (pathId) => {
 
 // ================== OSM Related API Functions ==================
 
-/**
- * Calculate distance matrix using OSM real road network
- * @param {Array} locations - Array of {latitude, longitude, name} objects
- * @param {Object} networkConfig - Network configuration {place_name or bbox, network_type}
- * @param {string} weight - Weight type ("length" or "travel_time")
- * @returns {Object} - Distance matrix response
- */
+// Calculate OSM distance matrix
 export const calculateOsmDistanceMatrix = async (locations, networkConfig, weight = "length") => {
   try {
     const requestData = {
@@ -141,19 +116,7 @@ export const calculateOsmDistanceMatrix = async (locations, networkConfig, weigh
   }
 };
 
-/**
- * Solve TP problem using OSM real road network
- * @param {Array} supplyLocations - Supply location objects
- * @param {Array} demandLocations - Demand location objects
- * @param {Array} supply - Supply amounts
- * @param {Array} demand - Demand amounts
- * @param {Object} networkConfig - Network configuration
- * @param {string} method - Solver method
- * @param {string} weight - Weight type
- * @param {Array} forbidden - Forbidden routes (optional)
- * @param {boolean} log - Enable logging (optional)
- * @returns {Object} - OSM transport solution
- */
+// Solve TP using OSM road network
 export const solveOsmTransport = async (
   supplyLocations, 
   demandLocations, 
@@ -217,13 +180,7 @@ export const solveOsmTransport = async (
 
 
 
-/**
- * Get OSM network as GeoJSON for visualization
- * @param {string} placeName - Place name (optional)
- * @param {string} bbox - Bounding box "north,south,east,west" (optional)  
- * @param {string} networkType - Network type ("drive", "walk", "bike", "all")
- * @returns {Object} - Network GeoJSON data
- */
+// Get OSM network GeoJSON
 export const getOsmNetworkGeojson = async (placeName = null, bbox = null, networkType = "drive") => {
   try {
     const params = {

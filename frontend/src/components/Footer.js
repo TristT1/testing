@@ -1,12 +1,15 @@
 import React from 'react';
 import './Footer.css';
 
-const Footer = () => {
+function Footer() {
   return (
     <footer className="footer">
-      <p className="copyright">© 2025 LogiSim – All rights reserved.</p>
+      <div className="container text-center">
+        <p>&copy; 2024 LogiSim Team Project</p>
+        <small>Built with React and Python for logistics optimization</small>
+      </div>
     </footer>
   );
-};
+}
 
-export default Footer; 
+export default Footer;

@@ -1,25 +1,6 @@
 """
-Transportation Problem — Educational Module
-===========================================
-
-What this module provides
--------------------------
-- Canonical LP model for the balanced Transportation Problem (min. cost shipping).
-- Auto-balancing for unbalanced instances via dummy row/column (configurable cost).
-- Three classic initial solution constructors:
-    * Northwest Corner (NW)
-    * Least Cost (LC)
-    * Vogel's Approximation Method (VAM)
-- Optional exact LP solver via SciPy HiGHS for ground truth.
-- Simple JSON-friendly I/O for a web API.
-- Optional step logging for classroom/UX replay.
-
-Data shapes
------------
-- costs:  List[List[float]] size m x n
-- supply: List[float] length m
-- demand: List[float] length n
-- allocations: List[List[float]] size m x n
+Transportation Problem solver with common algorithms.
+Includes Northwest Corner, Least Cost, and VAM methods.
 """
 
 from typing import List, Tuple, Dict, Any

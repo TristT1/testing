@@ -1,8 +1,4 @@
-"""
-Main Application Entry Point
-Initializes and configures the FastAPI application with all necessary components.
-This module serves as the central configuration point for the entire application.
-"""
+# Main FastAPI app setup
 
 import sys
 import os

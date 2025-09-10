@@ -1,28 +1,12 @@
-"""
-Core System Settings
-Defines the fundamental configuration options that control system behavior.
-These settings ensure consistent and reliable service operation.
-"""
+# App configuration settings
 
 from pydantic_settings import BaseSettings
 from typing import List, Optional
 import os
 
 class Settings(BaseSettings):
-    """
-    System Configuration Options
-    
-    Core Settings:
-    - Application Identity: Name and operational mode
-    - Network Configuration: Host and port settings
-    - Security Settings: Access control and protection
-    
-    Feature Settings:
-    - Route Optimization: Default algorithms and parameters
-    - Storage Management: Data retention and organization
-    - External Services: Integration configurations
-    """
-    # Application Identity
+    """Main app configuration"""
+    # App info
     APP_NAME: str = "LogiSim API"
     DEBUG: bool = False
     API_PREFIX: str = "/api"

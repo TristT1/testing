@@ -19,16 +19,12 @@ class ShortestPathService:
     def get_available_algorithms() -> Dict[str, Dict[str, Any]]:
         """
         Get the list of available shortest path algorithms.
-        
-        Returns:
-            Dict[str, Dict[str, Any]]: Mapping of algorithm IDs to their details
         """
         return {
             "dijkstra": {
                 "name": "Dijkstra's Algorithm",
-                "description": "Finds shortest path in weighted graphs with non-negative weights",
-                "complexity": "O((V + E) log V)",
-                "suitable_for": ["Positive weights", "Single source", "Optimal path"]
+                "description": "Finds shortest path in graphs",
+                "suitable_for": ["Basic graphs"]
             }
         }
     
@@ -36,13 +32,6 @@ class ShortestPathService:
     def build_graph(nodes: List[Node], edges: List[Edge]) -> Dict[int, List[Tuple[int, int]]]:
         """
         Build a graph represented as an adjacency list.
-        
-        Args:
-            nodes: List of nodes
-            edges: List of edges
-            
-        Returns:
-            Dict[int, List[Tuple[int, int]]]: Graph represented as an adjacency list
         """
         graph = {}
         
@@ -61,12 +50,6 @@ class ShortestPathService:
     def solve_shortest_path(request: ShortestPathRequest) -> Dict[str, Any]:
         """
         Solve the shortest path problem.
-        
-        Args:
-            request: Shortest path request containing graph data and parameters
-            
-        Returns:
-            Dict[str, Any]: Result containing path, cost, and algorithm information
         """
         # Get available algorithms
         available_algorithms = ShortestPathService.get_available_algorithms()
@@ -121,12 +104,6 @@ class ShortestPathService:
     def validate_request(request: ShortestPathRequest) -> Dict[str, Any]:
         """
         Validate the shortest path request.
-        
-        Args:
-            request: Shortest path request to validate
-            
-        Returns:
-            Dict[str, Any]: Validation result with success status and error message
         """
         # Check if nodes exist
         if not request.nodes:
@@ -162,9 +139,7 @@ class ShortestPathService:
     def get_sample_graphs() -> Dict[str, GraphData]:
         """
         Get sample graph data for testing and demonstration.
-        
-        Returns:
-            Dict[str, GraphData]: Dictionary of sample graphs
+    
         """
         return {
             "simple": GraphData(
