@@ -9,20 +9,14 @@ import {
 } from '../constants';
 import { useAutoHideDistanceLabels } from './useAutoHideDistanceLabels';
 
-/**
- * Hook for managing map layer visibility
- * @param {Object} map - Mapbox map instance
- * @param {boolean} mapReady - Whether map is ready
- * @returns {Object} Layer control state and functions
- */
+// Hook for layer control
 export const useLayerControl = (map, mapReady) => {
   // Layer visibility state
   const [layerVisibility, setLayerVisibility] = useState({
     autoPath: true,
     customPath: true,
     locationPoints: true, // Layer 3 + Layer 4 combined control
-    distanceLabels: true,
-    roadNetwork: false // OSM road network layer
+    distanceLabels: true
   });
 
   // Auto-hide distance labels state
@@ -118,18 +112,6 @@ export const useLayerControl = (map, mapReady) => {
           }
           break;
           
-        case 'roadNetwork':
-          // OSM road network layer control
-          const OSM_ROAD_NETWORK_LAYER_ID = 'osm-road-network-layer';
-          const OSM_ROAD_NETWORK_LABELS_ID = 'osm-road-network-layer-labels';
-          
-          if (map.getLayer(OSM_ROAD_NETWORK_LAYER_ID)) {
-            map.setLayoutProperty(OSM_ROAD_NETWORK_LAYER_ID, 'visibility', visibility);
-          }
-          if (map.getLayer(OSM_ROAD_NETWORK_LABELS_ID)) {
-            map.setLayoutProperty(OSM_ROAD_NETWORK_LABELS_ID, 'visibility', visibility);
-          }
-          break;
           
         default:
           return false;
@@ -236,11 +218,6 @@ export const useLayerControl = (map, mapReady) => {
         updates.distanceLabels = map.getLayoutProperty(DISTANCE_LABELS_LAYER, 'visibility') !== 'none';
       }
       
-      // Check OSM road network layer
-      const OSM_ROAD_NETWORK_LAYER_ID = 'osm-road-network-layer';
-      if (map.getLayer(OSM_ROAD_NETWORK_LAYER_ID)) {
-        updates.roadNetwork = map.getLayoutProperty(OSM_ROAD_NETWORK_LAYER_ID, 'visibility') !== 'none';
-      }
       
       setLayerVisibility(prev => ({ ...prev, ...updates }));
     } catch (error) {

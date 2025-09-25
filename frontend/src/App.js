@@ -8,12 +8,13 @@ import SimulationsPage from './pages/SimulationsPage';
 import ContactPage from './pages/ContactPage';
 import TspPage from './models/tsp/TspPage';
 import VrpPage from './models/vrp/VrpPage';
+import MtoPage from './models/MTO/MtoPage';
 import TpPage from './models/tp/TpPage';
-import LabPage from './models/lab/LabPage';
 import ShortestPathPage from './models/shortest-path/ShortestPathPage';
 import ErrorBoundary from './components/ErrorBoundary';
 import { TspProvider } from './models/tsp/context/TspContext';
 import { VrpProvider } from './models/vrp/context/VrpContext';
+import { MtoProvider } from './models/MTO/context/MtoContext';
 import { TpProvider } from './models/tp/context/TpContext';
 
 // Hide annoying ResizeObserver errors that don't affect functionality
@@ -76,6 +77,12 @@ const TpRoute = () => (
   </TpProvider>
 );
 
+const MtoRoute = () => (
+  <MtoProvider>
+    <MtoPage />
+  </MtoProvider>
+);
+
 // Main app component
 function App() {
   return (
@@ -86,12 +93,7 @@ function App() {
           <Route path="/vrp" element={<VrpRoute/>} />
           <Route path="/tsp" element={<TspRoute/>} />
           <Route path="/tp" element={<TpRoute/>} />
-          <Route path="/multi-modal" element={<NotAvailablePage/>} />
-          <Route path="/lab" element={
-            <ErrorBoundary>
-              <LabPage/>
-            </ErrorBoundary>
-          } />
+          <Route path="/multi-modal" element={<MtoRoute/>} />
           <Route path="/shortest-path" element={
             <ErrorBoundary>
               <ShortestPathPage/>

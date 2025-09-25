@@ -1,0 +1,149 @@
+/* Sidebar panel */
+.mto-sidebar {
+  width: 350px;
+  height: 100vh;
+  background-color: #fff;
+  padding: 0;
+  overflow-y: auto;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* Mode selector */
+.mode-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background-color: #f5f5f5;
+  border-bottom: 1px solid #ddd;
+  padding: 10px 0;
+}
+
+.mode-tab {
+  padding: 12px 15px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: bold;
+  color: #666;
+  transition: all 0.3s;
+}
+
+.mode-tab:hover {
+  background-color: #e9e9e9;
+  color: #333;
+}
+
+.mode-tab.active {
+  border-bottom-color: #2196F3;
+  color: #2196F3;
+  background-color: #e3f2fd;
+}
+
+/* Mode content area */
+.mode-content {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+/* Mode description */
+.mode-description {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.mode-description h3 {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.mode-description p {
+  color: #666;
+  margin-bottom: 0;
+}
+
+/* Warning message */
+.start-point-warning {
+  margin: 15px 0;
+  border: 1px solid #f0ad4e;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.warning-message {
+  background-color: #fcf8e3;
+  color: #8a6d3b;
+  padding: 10px 15px;
+  font-weight: bold;
+  border-bottom: 1px solid #f0ad4e;
+}
+
+/* Action buttons panel */
+.actions-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.actions-panel button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s;
+}
+
+.mode-button {
+  background-color: #607D8B;
+  color: white;
+}
+
+.mode-button:hover {
+  background-color: #455A64;
+}
+
+/* Error message */
+.error-message {
+  color: #f44336;
+  padding: 10px;
+  background-color: #ffebee;
+  border-radius: 4px;
+  margin-top: 10px;
+}
+
+/* Start point badge */
+.start-badge {
+  background-color: #2196F3;
+  color: white;
+  font-size: 12px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  margin-left: 5px;
+  font-weight: bold;
+}
+
+/* Action buttons area */
+.setup-actions {
+  margin-top: 15px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Mobile responsive layout */
+@media (max-width: 768px) {
+  .mto-sidebar {
+    width: 100%;
+    height: auto;
+    max-height: 50vh;
+  }
+} 

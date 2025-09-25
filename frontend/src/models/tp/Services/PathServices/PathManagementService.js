@@ -1,9 +1,6 @@
-/**
- * Path Management Service
- * Handles path management related functionality
- */
+// Path management hooks and functions
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { debug } from '../../../../utils/debug';
+import { contextDebug } from '../../utils/debug';
 // Use root-level imports to avoid circular dependencies
 import { 
   isAutoMode, 
@@ -11,6 +8,7 @@ import {
   isSetupMode
 } from '../../Services';
 
+// Path management hook
 export const usePathManagement = (locations) => {
   // Path storage for different path modes
   const [autoPath, setAutoPath] = useState([]);
@@ -21,43 +19,41 @@ export const usePathManagement = (locations) => {
   const prevCustomPathRef = useRef(null);
   const isSavingRef = useRef(false);
   
-  // Save auto path (now just updates ref for consistency)
+  // Save auto path
   const saveAutoPath = useCallback((path) => {
     prevAutoPathRef.current = path ? [...path] : null;
   }, []);
 
-  // Save custom path (now just updates ref for consistency)
+  // Save custom path
   const saveCustomPath = useCallback((path) => {
     prevCustomPathRef.current = path ? [...path] : null;
   }, []);
 
   // Set path for current mode
   const setPath = useCallback((path, currentMode, isFullPath = false) => {
-    debug('TP-PATH', 'Setting path', { path, currentMode, isFullPath });
+    contextDebug('Setting path', { path, currentMode, isFullPath });
     
-    // If path is an array, add _isFullPath flag
+    // Add _isFullPath flag if needed
     let pathWithFlag = path;
     if (Array.isArray(path) && path.length > 0) {
-      // Create a new array to preserve original path data, while adding the flag
       pathWithFlag = [...path];
-      // Add isFullPath flag directly to the array object
       pathWithFlag._isFullPath = isFullPath;
     }
     
     if (isAutoMode(currentMode)) {
       setAutoPath(pathWithFlag);
-      // Update reference for consistency
+      // Update ref
       if (pathWithFlag && pathWithFlag.length > 1) {
         saveAutoPath(pathWithFlag);
       }
     } else if (isCustomMode(currentMode)) {
       setCustomPath(pathWithFlag);
-      // Update reference for consistency
+      // Update ref
       if (pathWithFlag && pathWithFlag.length > 1) {
         saveCustomPath(pathWithFlag);
       }
     } else if (isSetupMode(currentMode)) {
-      // In setup points mode, clear all paths
+      // Clear paths in setup mode
       setAutoPath([]);
       setCustomPath([]);
     }
@@ -76,6 +72,7 @@ export const usePathManagement = (locations) => {
   };
 };
 
+// Get active path for current mode
 export const getActivePathByMode = (currentMode, autoPath, customPath) => {
   if (isAutoMode(currentMode)) {
     return autoPath;

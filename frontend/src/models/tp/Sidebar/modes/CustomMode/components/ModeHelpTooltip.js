@@ -22,7 +22,7 @@ const ModeHelpTooltip = ({ onClose }) => {
 
           <p><strong>What you’ll see:</strong></p>
           <ul>
-            <li><strong>Total Cost</strong> computed from OSM road distances (cost metric: length).</li>
+            <li><strong>Total Cost</strong> computed from distance calculations.</li>
             <li>An <strong>allocation matrix</strong> showing shipped amounts from each supply to each demand.</li>
             <li>(Optional) <strong>Routes</strong> for the shipped flows when available.</li>
           </ul>

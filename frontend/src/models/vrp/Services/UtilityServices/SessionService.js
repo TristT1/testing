@@ -25,7 +25,7 @@ const calculatePathDistance = (path, locations) => {
     const nextLoc = locations.find(loc => loc.id === next);
     
     if (currLoc && nextLoc) {
-      const d = haversineDistance(
+      const d = manhattanDistance(
         currLoc.latitude, 
         currLoc.longitude, 
         nextLoc.latitude, 
@@ -38,21 +38,18 @@ const calculatePathDistance = (path, locations) => {
   return totalDist;
 };
 
-// haversine formula - copied from PathServices to avoid circular deps
-const haversineDistance = (lat1, lon1, lat2, lon2) => {
-  const toRad = x => x * Math.PI / 180;  // inline helper
+// manhattan distance formula - copied from PathServices to avoid circular deps
+const manhattanDistance = (lat1, lon1, lat2, lon2) => {
+  // Convert degree differences to approximate kilometers
+  const latDiff = Math.abs(lat2 - lat1);
+  const lonDiff = Math.abs(lon2 - lon1);
   
-  const R = 6371; // Earth's radius in km
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
+  // Convert to kilometers using degree-to-km conversion
+  const latKm = latDiff * 111.0;
+  const lonKm = lonDiff * 111.0;
   
-  const a = Math.sin(dLat/2) ** 2 + 
-            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * 
-            Math.sin(dLon/2) ** 2;  // using ** instead of Math.pow
-  
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  
-  return R * c;
+  // Manhattan distance in kilometers
+  return latKm + lonKm;
 };
 
 

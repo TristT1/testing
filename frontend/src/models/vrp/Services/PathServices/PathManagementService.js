@@ -7,7 +7,9 @@ import {
   saveOptimizedCustomPath,
   clearSessionPaths,
   clearSessionAutoPath,
-  clearSessionCustomPath,
+  clearSessionCustomPath
+} from '../UtilityServices/SessionService';
+import {
   isAutoMode, 
   isCustomMode, 
   isSetupMode

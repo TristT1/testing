@@ -71,7 +71,6 @@ async def get_algorithms():
         }
     }
 
-# ============= [Comment]API (Permanent Storage APIs) =============
 
 @router.post("/tsp/save-custom-path", response_model=ApiResponse)
 async def save_custom_path_to_permanent(request: TspPathRequest):
@@ -83,14 +82,14 @@ async def save_custom_path_to_permanent(request: TspPathRequest):
         distance: Path distance
     """
     try:
-        # [Comment]group_id[Comment]
+        # Generate unique group ID for permanent storage
         import uuid
         group_id = f"tsp_{uuid.uuid4()}"
         
         path_data = TspService.save_custom_path(
             path=request.path,
             distance=request.distance,
-            group_id=group_id  # [Comment]Save to permanent storage
+            group_id=group_id  # Save to permanent storage
         )
         
         return {
@@ -103,7 +102,6 @@ async def save_custom_path_to_permanent(request: TspPathRequest):
             "error": f"Failed to save custom path: {str(e)}"
         }
 
-# ============= [Comment] (New Storage Architecture Endpoints) =============
 
 @router.get("/storage/tsp/groups/{group_id}", response_model=ApiResponse)
 async def get_group_paths(group_id: str):
@@ -139,7 +137,7 @@ async def delete_group_paths(group_id: str):
 
 @router.get("/storage/tsp/stats", response_model=ApiResponse)
 async def get_storage_statistics():
-    """"""
+    """Get TSP storage system statistics"""
     try:
         stats = TspService.get_storage_statistics()
         

@@ -58,4 +58,3 @@ class GraphDataResponse(BaseModel):
     success: bool
     graph: Dict[str, Any]
     message: Optional[str] = None
-

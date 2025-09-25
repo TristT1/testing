@@ -67,12 +67,6 @@ const LayerControl = ({ map, mapReady, currentMode }) => {
       isDisabled: distanceLabelsAutoHide?.shouldAutoHide && !layerVisibility.distanceLabels,
       isModeDisabled: isLayerDisabledForMode('distanceLabels')
     },
-    {
-      key: 'roadNetwork',
-      label: 'Road Network',
-      description: 'OpenStreetMap road network data',
-      isModeDisabled: false // Road network is available in all modes
-    }
   ];
 
   return (
@@ -83,7 +77,7 @@ const LayerControl = ({ map, mapReady, currentMode }) => {
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="header-content">
-          <span className="header-icon">🗂️</span>
+          <span className="header-icon"></span>
           <span className="header-title">Layer Control</span>
         </div>
         <span className={`expand-icon ${isExpanded ? 'expanded' : ''}`}>
@@ -106,12 +100,12 @@ const LayerControl = ({ map, mapReady, currentMode }) => {
                       {layer.label}
                       {layer.isAutoHidden && (
                         <span className="auto-hide-indicator" title="Currently force hidden due to zoom level">
-                          🚫
+                          ⚬
                         </span>
                       )}
                       {layer.isModeDisabled && (
                         <span className="mode-disabled-indicator" title={`Not operable in current mode (${currentMode})`}>
-                          🔒
+                          ⚬
                         </span>
                       )}
                     </span>

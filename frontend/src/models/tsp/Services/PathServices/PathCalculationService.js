@@ -23,7 +23,7 @@ export const calculatePathDistance = (path, locations) => {
     const nextLocation = locations.find(loc => loc.id === nextId);
     
     if (currentLocation && nextLocation) {
-      const distance = haversineDistance(
+      const distance = manhattanDistance(
         currentLocation.latitude, 
         currentLocation.longitude, 
         nextLocation.latitude, 
@@ -37,21 +37,19 @@ export const calculatePathDistance = (path, locations) => {
 };
 
 
-export const haversineDistance = (lat1, lon1, lat2, lon2) => {
-  // Convert degrees to radians
-  function toRad(x) {
-    return x * Math.PI / 180;
-  }
+export const manhattanDistance = (lat1, lon1, lat2, lon2) => {
+  // Convert degree differences to approximate kilometers
+  // 1 degree latitude ≈ 111 km
+  // 1 degree longitude ≈ 111 km (simplified calculation)
+  const latDiff = Math.abs(lat2 - lat1);
+  const lonDiff = Math.abs(lon2 - lon1);
   
-  const R = 6371; // Earth radius in kilometers
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a = 
-    Math.sin(dLat/2) * Math.sin(dLat/2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * 
-    Math.sin(dLon/2) * Math.sin(dLon/2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  const d = R * c;
+  // Convert to kilometers using degree-to-km conversion
+  const latKm = latDiff * 111.0;
+  const lonKm = lonDiff * 111.0;
   
-  return d;
+  // Manhattan distance in kilometers
+  const manhattanDist = latKm + lonKm;
+  
+  return manhattanDist;
 }; 

@@ -7,7 +7,7 @@
 import { 
   formatDistance, 
   calculatePathDistance, 
-  haversineDistance 
+  manhattanDistance 
 } from './PathCalculationService';
 
 // Import path management service functions
@@ -28,7 +28,7 @@ export {
   // Path calculation services
   formatDistance,
   calculatePathDistance,
-  haversineDistance,
+  manhattanDistance,
   
   // Path management services
   usePathManagement,

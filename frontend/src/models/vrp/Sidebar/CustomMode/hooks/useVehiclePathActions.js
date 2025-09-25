@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { isPointInAnyPath, addStartPointToPathEnd } from '../utils';
 import { createPathGeoJson } from '../../../Services/DataServices/DataIOService';
 import { clearSessionPaths } from '../../../Services/UtilityServices';
-import { haversineDistance } from '../../../Map/utils';
+import { manhattanDistance } from '../../../Map/utils';
 
 // Vehicle path actions hook
 export const useVehiclePathActions = ({
@@ -34,7 +34,7 @@ export const useVehiclePathActions = ({
       const next = vehiclePath.path[i + 1];
       
       if (current && next && current.latitude !== undefined && next.latitude !== undefined) {
-        totalDistance += haversineDistance(
+        totalDistance += manhattanDistance(
           current.latitude, 
           current.longitude, 
           next.latitude, 

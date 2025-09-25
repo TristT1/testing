@@ -1,122 +1,46 @@
-/* Setup mode container */
-.setup-mode-container {
-  width: 100%;
-}
-
-/* Submode selector */
 .setup-submode-selector {
+  margin-bottom: 15px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 15px;
 }
 
-.submode-btn {
-  flex: 1 0 auto;
-  padding: 8px 12px;
-  background-color: #e0e0e0;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: bold;
-  color: #666;
-  transition: all 0.2s;
-}
-
-.submode-btn:hover {
-  background-color: #d0d0d0;
-  color: #333;
-}
-
-.submode-btn.active {
-  background-color: #2196F3;
-  color: white;
-}
-
-.submode-btn.load-btn {
-  background-color: #4CAF50;
-  color: white;
-}
-
-.submode-btn.load-btn:hover {
-  background-color: #45a049;
-}
-
-/* Manual input section */
-.manual-input-section {
-  margin-bottom: 15px;
-  padding: 15px;
-  background-color: #f9f9f9;
-  border-radius: 4px;
-  border: 1px solid #eee;
-}
-
-.manual-form {
+/* Mode title container with help button */
+.mode-title-container {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
   align-items: center;
+  margin-bottom: 10px;
 }
 
-.manual-input {
-  flex: 1;
-  min-width: 120px;
-  padding: 8px 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+.mode-title-container h3 {
+  margin: 0;
+  flex-grow: 1;
 }
 
-.manual-add-btn {
-  padding: 8px 15px;
+/* Mode help button */
+.mode-help-button {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
   background-color: #2196F3;
   color: white;
   border: none;
-  border-radius: 4px;
-  cursor: pointer;
   font-weight: bold;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-left: 8px;
+  transition: background-color 0.3s;
 }
 
-.manual-add-btn:hover {
+.mode-help-button:hover {
   background-color: #0b7dda;
 }
 
-/* Actions panel */
-.setup-actions {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 15px;
-}
-
-.download-points-btn {
-  padding: 8px 15px;
-  background-color: #4CAF50;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.download-points-btn:hover {
-  background-color: #45a049;
-}
-
-.reset-btn {
-  padding: 8px 15px;
-  background-color: #f44336;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-.reset-btn:hover {
-  background-color: #d32f2f;
-}
-
-/* Submode help overlay */
-.submode-help-overlay {
+/* Mode help overlay */
+.mode-help-overlay {
   position: fixed;
   top: 0;
   left: 0;
@@ -129,7 +53,7 @@
   z-index: 1000;
 }
 
-.submode-help-content {
+.mode-help-content {
   background-color: white;
   border-radius: 8px;
   max-width: 450px;
@@ -141,7 +65,7 @@
   overflow-y: auto;
 }
 
-.submode-help-content h4 {
+.mode-help-content h4 {
   margin-top: 0;
   margin-bottom: 15px;
   border-bottom: 1px solid #eee;
@@ -149,7 +73,7 @@
   color: #2196F3;
 }
 
-.submode-help-content .close-button {
+.mode-help-content .close-button {
   position: absolute;
   right: 15px;
   top: 15px;
@@ -166,21 +90,91 @@
   border-radius: 50%;
 }
 
-.submode-help-content .close-button:hover {
+.mode-help-content .close-button:hover {
   background-color: #f0f0f0;
   color: #333;
 }
 
-.submode-help-content .help-text {
+.mode-help-content .help-text {
   line-height: 1.5;
 }
 
-.submode-help-content ol, .submode-help-content ul {
+.mode-help-content ol, .mode-help-content ul {
   padding-left: 20px;
 }
 
-.submode-help-content li {
+.mode-help-content li {
   margin-bottom: 8px;
+}
+
+.submode-btn {
+  background: none;
+  border: 1px solid #ddd;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s;
+  color: #333;
+}
+
+.submode-btn.active {
+  background-color: #e3f2fd;
+  border-color: #2196F3;
+  color: #2196F3;
+}
+
+.submode-btn:hover:not(.active) {
+  background-color: #f5f5f5;
+}
+
+.load-btn:hover {
+  background-color: #f5f5f5;
+}
+
+.manual-input-section {
+  margin-bottom: 20px;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+  padding: 15px;
+  border: 1px solid #e9ecef;
+}
+
+.manual-input-section h4 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #333;
+  font-size: 16px;
+}
+
+.manual-form {
+  margin: 15px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.manual-input {
+  flex: 1;
+  min-width: 120px;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.manual-add-btn {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.manual-add-btn:hover {
+  background-color: #45a049;
 }
 
 .error-message {
@@ -193,122 +187,138 @@
   font-size: 14px;
 }
 
+/* Reset button */
+.reset-btn {
+  background-color: #f44336;
+  color: white;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.reset-btn:hover {
+  background-color: #d32f2f;
+}
+
 .reset-btn:disabled {
   background-color: #e0e0e0;
   cursor: not-allowed;
 }
 
-/* CSV Upload Section */
-.csv-upload-section {
-  margin-bottom: 20px;
-  padding: 15px;
-  background-color: #f8f9fa;
-  border-radius: 8px;
-  border: 2px dashed #dee2e6;
-}
-
-.upload-instructions {
-  margin-bottom: 15px;
-}
-
-.upload-instructions h4 {
-  margin: 0 0 10px 0;
-  color: #495057;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.upload-instructions p {
-  margin: 5px 0;
-  font-size: 12px;
-  color: #6c757d;
-}
-
-.upload-instructions code {
-  background-color: #e9ecef;
-  padding: 2px 6px;
-  border-radius: 3px;
-  font-family: 'Courier New', monospace;
-  font-size: 11px;
-}
-
-.upload-instructions pre {
-  background-color: #e9ecef;
-  padding: 8px;
-  border-radius: 4px;
-  font-family: 'Courier New', monospace;
-  font-size: 10px;
-  margin: 8px 0;
-  overflow-x: auto;
-}
-
-.upload-buttons {
-  display: flex;
-  gap: 10px;
-  flex-direction: column;
-}
-
-.csv-upload-btn {
-  padding: 12px 16px;
-  background-color: #28a745;
+/* Download button */
+.download-points-btn {
+  background-color: #2196F3;
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
+  padding: 8px 15px;
+  margin-right: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.download-points-btn:hover {
+  background-color: #0b7dda;
+} 
+
+/* Arrange first two buttons in a row and the green one below */
+.submode-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+/* Tab buttons */
+.submode-btn {
+  background: #fff;           /* white when not selected */
+  border: 1px solid #ddd;
+  padding: 10px 14px;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
+  color: #333;
   transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
 }
+.submode-btn:hover { background: #f5f5f5; }
+
+/* Blue when active (first two tabs) */
+.submode-btn.active {
+  background-color: #e3f2fd;
+  border-color: #2196F3;
+  color: #2196F3;
+}
+
+/* Make the green tab full width */
+.submode-btn.wide { width: 100%; justify-content: center; }
+
+/* The green tab should stay green even when active */
+.submode-btn.accent-green,
+.submode-btn.accent-green.active {
+  background: #4CAF50;
+  border-color: #4CAF50;
+  color: #fff;
+}
+
+/* Shared content area under the buttons */
+.submode-content {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* Existing styles (keep these from your earlier CSS) */
+.tp-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn.toggle {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 8px; border: 1px solid #d1d5db;
+  background: #f9fafb; color: #374151; font-weight: 600; cursor: pointer;
+}
+.btn.toggle:hover { background: #f3f4f6; }
+.btn.toggle.supply { background: #e3f2fd; border-color: #2196F3; color: #1e88e5; }
+.btn.toggle .badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 6px; border-radius: 999px;
+  background: #111827; color: #fff; font-size: 11px; line-height: 1;
+}
+.qty-input {
+  width: 140px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px;
+  font-size: 14px; outline: none;
+}
+.qty-input:focus { border-color: #2196F3; box-shadow: 0 0 0 3px rgba(33,150,243,0.15); }
+
+.csv-upload-btn {
+  background: #4CAF50; color: #fff; border: none; padding: 10px 14px;
+  border-radius: 8px; font-weight: 700; cursor: pointer;
+}
+.csv-upload-btn:hover { background: #43a047; }
 
 .download-example-btn {
-  padding: 10px 16px;
-  background-color: #17a2b8;
-  color: white;
-  text-decoration: none;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  text-align: center;
+  background: #f3f4f6; color: #374151; border: 1px solid #d1d5db;
+  padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center;
 }
+.download-example-btn:hover { background: #e5e7eb; }
 
-.csv-upload-btn:hover {
-  background-color: #218838;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+.solve-btn {
+  background: #4CAF50; color: #fff; border: none; padding: 10px 16px;
+  border-radius: 10px; font-weight: 800; cursor: pointer;
 }
+.solve-btn:hover { background: #43a047; }
 
-.csv-upload-btn:active {
-  transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+.error-message {
+  margin-top: 8px; padding: 8px 12px; background: #f8d7da; border: 1px solid #f5c6cb;
+  color: #721c24; border-radius: 6px; font-size: 14px;
 }
-
-.download-example-btn:hover {
-  background-color: #138496;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+.solve-result-card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; background: #fff; }
+.mode-title-container { display: flex; align-items: center; gap: 8px; }
+.mode-help-button {
+  width: 22px; height: 22px; border-radius: 50%; background: #2196F3; color: #fff;
+  border: 0; font-weight: 700; font-size: 12px; cursor: pointer;
 }
-
-.download-example-btn:active {
-  transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-}
-
-/* Mobile responsiveness for CSV upload */
-@media (max-width: 768px) {
-  .csv-upload-section {
-    padding: 12px;
-  }
-  
-  .upload-instructions pre {
-    font-size: 9px;
-  }
-} 
+.mode-help-button:hover { background: #0b7dda; }

@@ -11,17 +11,17 @@ class NearestNeighborAlgorithm(TspAlgorithm):
         if len(locations) < 2:
             return [locations[0].id] if locations else [], 0
         
-        # TODO: this gets slow with lots of points - maybe optimize later?
+        # Performance consideration for large datasets
         if len(locations) > 50:
-            print(f"Warning: {len(locations)} points might be slow - consider optimizing!")
+            print(f"Warning: Processing {len(locations)} points may take longer than expected")
         
-        location_map = {loc.id: loc for loc in locations}  # quick lookup dict
+        location_map = {loc.id: loc for loc in locations}  # ID to location mapping
         
-        # Figure out where to start
+        # Determine starting point
         if start_id and start_id in location_map:
             current_loc = location_map[start_id]
         else:
-            # just use first one if no start specified
+            # Use first location if no start point specified
             current_loc = locations[0]
             start_id = current_loc.id
         
@@ -30,7 +30,7 @@ class NearestNeighborAlgorithm(TspAlgorithm):
         remaining = set(location_map.keys()) - {current_id}
         total_dist = 0
         
-        # greedy nearest neighbor loop
+        # Nearest neighbor algorithm main loop
         while remaining:
             curr_pos = location_map[current_id]
             

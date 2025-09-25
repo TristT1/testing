@@ -1,4 +1,4 @@
-// Generate steps for algorithm visualization
+// Generate algorithm steps for visualization
 export const generatePathSteps = (result, locations) => {
   if (!result || !result.path || !result.path.length || !locations.length) {
     return [];

@@ -80,7 +80,7 @@ class TspCleanupManager:
         
         removed_count = original_count - len(final_paths)
         if removed_count > 0:
-            print(f"📋 {path_type} routes: deleted {removed_count} , kept {len(final_paths)} [Text]")
+            print(f"📋 {path_type} routes: deleted {removed_count}, kept {len(final_paths)}")
             
         return removed_count
     
@@ -269,8 +269,8 @@ def test_cleanup():
     # Show pre-cleanup status
     print("\n📊 Pre-cleanup status:")
     status = manager.get_cleanup_status()
-    print(f"Automatic routes: {status['current_status']['auto_routes']['total']} [Text]")
-    print(f"Custom routes: {status['current_status']['custom_routes']['total']} [Text]")
+    print(f"Automatic routes: {status['current_status']['auto_routes']['total']} ")
+    print(f"Custom routes: {status['current_status']['custom_routes']['total']} ")
     
     # Execute cleanup
     print("\n🧹 Execute cleanup...")
@@ -279,8 +279,8 @@ def test_cleanup():
     # Show post-cleanup status
     print("\n📊 Post-cleanup status:")
     status = manager.get_cleanup_status()
-    print(f"Automatic routes: {status['current_status']['auto_routes']['total']} [Text]")
-    print(f"Custom routes: {status['current_status']['custom_routes']['total']} [Text]")
+    print(f"Automatic routes: {status['current_status']['auto_routes']['total']} ")
+    print(f"Custom routes: {status['current_status']['custom_routes']['total']} ")
     
     return result
 

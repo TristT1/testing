@@ -52,9 +52,9 @@ class TspFileStorage:
     
     @classmethod
     def save_auto_permanent_path(cls, path_record: TspPermanentPathRecord) -> bool:
-        """"""
+        """Save automatic path to permanent storage"""
         try:
-            # [Comment]
+            # Perform cleanup before saving new path
             cls._auto_cleanup_if_needed("auto")
             
             data = cls._load_json_file(cls.AUTO_PERMANENT_FILE)
@@ -64,7 +64,7 @@ class TspFileStorage:
             data["last_updated"] = datetime.now().isoformat()
             cls._save_json_file(cls.AUTO_PERMANENT_FILE, data)
             
-            # [Comment]Update group index
+            # Update group index
             cls._update_group_index(path_record.group_id, path_record.id, "auto")
             return True
         except Exception as e:
@@ -73,9 +73,9 @@ class TspFileStorage:
     
     @classmethod
     def save_custom_permanent_path(cls, path_record: TspPermanentPathRecord) -> bool:
-        """"""
+        """Save custom path to permanent storage"""
         try:
-            # [Comment]
+            # Perform cleanup before saving new path
             cls._auto_cleanup_if_needed("custom")
             
             data = cls._load_json_file(cls.CUSTOM_PERMANENT_FILE)
@@ -85,7 +85,7 @@ class TspFileStorage:
             data["last_updated"] = datetime.now().isoformat()
             cls._save_json_file(cls.CUSTOM_PERMANENT_FILE, data)
             
-            # [Comment]Update group index
+            # Update group index
             cls._update_group_index(path_record.group_id, path_record.id, "custom")
             return True
         except Exception as e:
@@ -244,9 +244,9 @@ class TspFileStorage:
             else:
                 current_count = len(cls.get_all_custom_permanent_paths())
             
-            # [Comment]19[Comment]，[Comment]Execute cleanup ([Comment])
+            # Execute cleanup when count reaches limit
             if current_count >= 19:
-                print(f"🧹 {path_type} route count reached {current_count}，executing auto cleanup...")
+                print(f"🧹 {path_type} route count reached {current_count}, executing auto cleanup...")
                 TspCleanupManager.cleanup_expired_routes()
                 
         except Exception as e:

@@ -17,7 +17,6 @@ export const useMapInteractions = ({
   locations,
   setLocations,
   mapPointSelectCallback,
-  // ✅ new:
   addPointType,
   defaultQuantity
 }) => {
@@ -27,10 +26,11 @@ export const useMapInteractions = ({
 
     const addPointOnClick = (e) => {
       if (!isMapClickAddPointEnabled(currentMode)) return;
+      if (!e?.lngLat) return;
       const { lng, lat } = e.lngLat;
 
       setLocations((prev) => {
-        const type = addPointType || 'supply';
+        const type = (addPointType || 'supply').toLowerCase();
         const countOfType = prev.filter(p => p.tpType === type).length + 1;
         const id = `tp-${Date.now()}-${Math.round(lng*1e5)}-${Math.round(lat*1e5)}`;
 

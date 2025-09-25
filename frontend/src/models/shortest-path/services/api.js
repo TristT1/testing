@@ -27,13 +27,25 @@ const apiClient = axios.create({
 const handleApiError = (error) => {
   if (error.response) {
     // Server responded with error status
-    const message = error.response.data?.detail || error.response.data?.message || 'Server error';
+    console.error('API Error Response:', {
+      status: error.response.status,
+      statusText: error.response.statusText,
+      data: error.response.data,
+      headers: error.response.headers
+    });
+    
+    const message = error.response.data?.detail || 
+                   error.response.data?.message || 
+                   error.response.data?.error ||
+                   `Server error: ${error.response.status} ${error.response.statusText}`;
     throw new Error(message);
   } else if (error.request) {
     // Network error
+    console.error('Network Error:', error.request);
     throw new Error('Network error: Unable to connect to server');
   } else {
     // Other error
+    console.error('Request Setup Error:', error.message);
     throw new Error(error.message || 'Unknown error occurred');
   }
 };
@@ -43,9 +55,11 @@ const handleApiError = (error) => {
  */
 export const calculateShortestPath = async (requestData) => {
   try {
+    console.log('API Request Data:', JSON.stringify(requestData, null, 2));
     const response = await apiClient.post('/calculate', requestData);
     return response.data;
   } catch (error) {
+    console.error('API Error Details:', error.response?.data);
     handleApiError(error);
   }
 };
@@ -98,12 +112,10 @@ export const testApiConnection = async () => {
   }
 };
 
-const shortestPathAPI = {
+export default {
   calculateShortestPath,
   getAvailableAlgorithms,
   getSampleGraphs,
   healthCheck,
   testApiConnection,
 };
-
-export default shortestPathAPI;

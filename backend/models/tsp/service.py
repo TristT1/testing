@@ -53,7 +53,7 @@ class TspService:
             permanent_record = TspPermanentPathRecord(
                 id=TspFileStorage.generate_path_id(),
                 group_id=group_id,
-                path_type="auto",  # Algorithm-generated automatic path
+                path_type="auto",  # Automatic algorithm-generated path
                 path=path_ids,
                 distance=round(total_distance, 2),
                 duration=round(duration, 2),
@@ -62,7 +62,7 @@ class TspService:
             )
             TspFileStorage.save_auto_permanent_path(permanent_record)
             
-            # Note: Old PathService storage has been removed, now only uses new TspFileStorage
+            # Using new permanent storage architecture
         
         return result 
 
@@ -76,7 +76,7 @@ class TspService:
             "distance": distance
         }
         
-        # Generate path ID (pure memory state, no session storage needed)
+        # Generate unique path ID for memory state management
         import uuid
         path_id = f"path_{uuid.uuid4().hex[:16]}"
         
@@ -95,7 +95,7 @@ class TspService:
             "distance": distance
         }
         
-        # Generate path ID (pure memory state, no session storage needed)
+        # Generate unique path ID for memory state management
         import uuid
         path_id = f"path_{uuid.uuid4().hex[:16]}"
         
@@ -119,7 +119,6 @@ class TspService:
     
 
     
-    # ============= New permanent storage management methods =============
     
     @staticmethod
     def get_permanent_paths_by_group(group_id: str) -> Dict[str, Any]:

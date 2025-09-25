@@ -16,4 +16,3 @@
 import ShortestPathPage from './ShortestPathPage';
 
 export default ShortestPathPage;
-

@@ -1,4 +1,4 @@
-// Transportation Problem module
+// TP module entry point
 
 export { default } from './TpPage';
 export * from './Services';

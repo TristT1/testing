@@ -37,6 +37,7 @@ export const updateLocations = ({
         latitude: location.latitude,
         longitude: location.longitude,
         type: location.type || LocationType.NORMAL,
+        tpType: location.tpType,  // Add TP type for color determination
         isStart: false,  // TP module doesn't use start point concept
         number: location.number || location.name  // Use CSV number or fallback to name
       }

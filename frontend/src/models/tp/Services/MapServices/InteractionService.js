@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 
-// Map click handler
+/** Map point selection callback */
 export const useMapPointSelect = () => {
   const [mapPointSelectCallback, setMapPointSelectCallback] = useState(null);
   const setMapPointSelect = (callback) => setMapPointSelectCallback(() => callback);
@@ -12,8 +12,8 @@ export const useMapPointSelect = () => {
   return { mapPointSelectCallback, setMapPointSelect, clearMapPointSelect };
 };
 
-// Allow adding points in custom mode
-export const isMapClickAddPointEnabled = (currentMode) => currentMode === 'Custom Path';
+/** ✅ Allow adding points by clicking the map in Custom Path mode */
+export const isMapClickAddPointEnabled = (currentMode) => currentMode === 'Setup Points';
 
-// Can select existing points too
+/** Selecting existing points is also allowed in Custom Path */
 export const isPointSelectionEnabled = (currentMode) => currentMode === 'Custom Path';

@@ -1,7 +1,14 @@
 import React from 'react';
 import '../../../styles/modes/autoMode.css';
 
-// Algorithm details component
+/**
+ * Algorithm details display component
+ * 
+ * @param {Object} props
+ * @param {Object} props.algorithmInfo - Current algorithm information object
+ * @param {boolean} props.isLoading - Loading state for algorithm info
+ * @returns {JSX.Element}
+ */
 const AlgorithmDetails = ({ algorithmInfo, isLoading }) => {
   if (isLoading) {
     return <p>Loading algorithm information...</p>;
@@ -12,6 +19,18 @@ const AlgorithmDetails = ({ algorithmInfo, isLoading }) => {
       <h5>{algorithmInfo.name}</h5>
       <p className="algorithm-description">{algorithmInfo.description}</p>
 
+      {algorithmInfo.time_complexity && (
+        <div className="algorithm-complexity">
+          <h6>Time Complexity:</h6>
+          <p>{algorithmInfo.time_complexity}</p>
+        </div>
+      )}
+      {algorithmInfo.space_complexity && (
+        <div className="algorithm-complexity">
+          <h6>Space Complexity:</h6>
+          <p>{algorithmInfo.space_complexity}</p>
+        </div>
+      )}
 
     </div>
   );

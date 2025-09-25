@@ -3,12 +3,11 @@ import axios from 'axios';
 import { 
   TP_SOLVE_API,
   DELETE_PATH_API,
-  TP_OSM_DISTANCE_MATRIX_API,
-  TP_OSM_SOLVE_API,
-  TP_OSM_NETWORK_GEOJSON_API
+  TP_DISTANCE_MATRIX_API,
+  TP_SOLVE_TRANSPORT_API
 } from '../../../../config';
 
-// Solve transportation problem
+// Solve TP with given costs/supply/demand
 export const solveTp = async (costs, supply, demand, method = "vam", forbidden = null, log = false) => {
   try {
     const requestData = {
@@ -47,7 +46,7 @@ export const solveTp = async (costs, supply, demand, method = "vam", forbidden =
   }
 };
 
-// Get TP available methods
+// Get available TP methods
 export const getTpMethods = async () => {
   try {
     // TP methods are typically hardcoded as they are well-defined
@@ -55,7 +54,7 @@ export const getTpMethods = async () => {
       { 
         name: 'vam', 
         display_name: 'Vogel\'s Approximation Method', 
-        description: 'VAM method for transportation problems' 
+        description: 'VAM heuristic method for better initial solution' 
       },
       { 
         name: 'nwc', 
@@ -90,122 +89,88 @@ export const deletePath = async (pathId) => {
   }
 };
 
-// ================== OSM Related API Functions ==================
-
-// Calculate OSM distance matrix
-export const calculateOsmDistanceMatrix = async (locations, networkConfig, weight = "length") => {
+// Calculate distance matrix
+export const calculateDistanceMatrix = async (locations) => {
   try {
     const requestData = {
-      locations: locations,
-      network_config: networkConfig,
-      weight: weight
+      locations: locations
     };
 
-    const response = await axios.post(TP_OSM_DISTANCE_MATRIX_API, requestData);
+    const response = await axios.post(TP_DISTANCE_MATRIX_API, requestData);
 
     if (response.status === 200 && response.data) {
       return response.data;
     } else {
-      throw new Error(response.data.error || 'Error calculating OSM distance matrix');
+      throw new Error(response.data.error || 'Error calculating distance matrix');
     }
   } catch (error) {
     if (error.response && error.response.data && error.response.data.detail) {
       throw new Error(error.response.data.detail);
     }
-    throw new Error(`Unexpected error calculating OSM distance matrix: ${error.message}`);
+    throw new Error(`Unexpected error calculating distance matrix: ${error.message}`);
   }
 };
 
-// Solve TP using OSM road network
-export const solveOsmTransport = async (
+// Solve transport problem with locations
+export const solveTransport = async (
   supplyLocations, 
   demandLocations, 
   supply, 
   demand, 
-  networkConfig, 
   method = "vam", 
-  weight = "length",
   forbidden = null, 
   log = false
 ) => {
-  try {
-    const requestData = {
-      supply_locations: supplyLocations,
-      demand_locations: demandLocations,
-      supply: supply,
-      demand: demand,
-      network_config: networkConfig,
-      method: method,
-      weight: weight,
-      log: log
-    };
-    
-    if (forbidden && forbidden.length > 0) {
-      requestData.forbidden = forbidden;
-    }
+  const requestData = {
+    supply_locations: supplyLocations,
+    demand_locations: demandLocations,
+    supply: supply,
+    demand: demand,
+    method: method,
+    log: log
+  };
+  
+  if (forbidden && forbidden.length > 0) {
+    requestData.forbidden = forbidden;
+  }
 
-    const response = await axios.post(TP_OSM_SOLVE_API, requestData);
+  try {
+    const response = await axios.post(TP_SOLVE_TRANSPORT_API, requestData);
 
     if (response.status === 200 && response.data) {
       return response.data;
     } else {
-      throw new Error(response.data.error || 'Error solving OSM transport problem');
+      throw new Error(response.data.error || 'Error solving transport problem');
     }
   } catch (error) {
-    console.error('OSM Transport API Error:', error);
+    console.error('Transport API Error:', error);
     
     if (error.response) {
-      // Server responded with error status
       console.error('Response status:', error.response.status);
       console.error('Response data:', error.response.data);
+      console.error('Request data that caused error:', requestData);
       
       if (error.response.data && error.response.data.detail) {
-        throw new Error(error.response.data.detail);
+        // Handle validation errors with more detail
+        if (Array.isArray(error.response.data.detail)) {
+          const validationErrors = error.response.data.detail.map(err => 
+            `${err.loc?.join('.')} : ${err.msg}`
+          ).join('; ');
+          throw new Error(`Validation failed: ${validationErrors}`);
+        } else {
+          throw new Error(error.response.data.detail);
+        }
       } else if (error.response.data && error.response.data.error) {
         throw new Error(error.response.data.error);
       } else {
         throw new Error(`Server error ${error.response.status}: ${error.response.statusText}`);
       }
     } else if (error.request) {
-      // Request was made but no response received
       console.error('No response received:', error.request);
       throw new Error('No response from server. Please check if the backend is running.');
     } else {
-      // Something else happened
       console.error('Request setup error:', error.message);
       throw new Error(`Request error: ${error.message}`);
     }
-  }
-};
-
-
-
-// Get OSM network GeoJSON
-export const getOsmNetworkGeojson = async (placeName = null, bbox = null, networkType = "drive") => {
-  try {
-    const params = {
-      network_type: networkType
-    };
-    
-    if (placeName) {
-      params.place_name = placeName;
-    } else if (bbox) {
-      params.bbox = bbox;
-    } else {
-      throw new Error("Either place_name or bbox must be provided");
-    }
-
-    const response = await axios.get(TP_OSM_NETWORK_GEOJSON_API, { params });
-
-    if (response.status === 200 && response.data) {
-      return response.data;
-    } else {
-      throw new Error(response.data.error || 'Error getting OSM network GeoJSON');
-    }
-  } catch (error) {
-    if (error.response && error.response.data && error.response.data.detail) {
-      throw new Error(error.response.data.detail);
-    }
-    throw new Error(`Unexpected error getting OSM network GeoJSON: ${error.message}`);
   }
 };

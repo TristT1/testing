@@ -18,6 +18,14 @@ router = APIRouter(prefix="", tags=["Shortest Path"])
 async def calculate_shortest_path(request: ShortestPathRequest):
     """
     Calculate shortest path
+    
+    Calculate the shortest path based on provided graph data and start/end points
+    
+    Args:
+        request: ShortestPathRequest containing nodes, edges, start, end, and algorithm
+        
+    Returns:
+        PathCalculationResponse containing the calculated path and metadata
     """
     try:
         # Call service layer to process request
@@ -50,6 +58,8 @@ async def calculate_shortest_path(request: ShortestPathRequest):
 async def get_algorithms():
     """
     Get available shortest path algorithms
+    
+    Returns all available algorithms and their details
     """
     try:
         algorithms_data = ShortestPathService.get_available_algorithms()
@@ -78,6 +88,8 @@ async def get_algorithms():
 async def get_sample_graphs():
     """
     Get sample graph data for testing and demonstration
+    
+    Returns predefined graph examples
     """
     try:
         sample_graphs = ShortestPathService.get_sample_graphs()
@@ -105,6 +117,8 @@ async def get_sample_graphs():
 async def health_check():
     """
     Health check endpoint for the shortest path module
+    
+    Returns basic health status
     """
     return ShortestPathResponse(
         success=True,
@@ -118,4 +132,3 @@ async def test_endpoint():
     Simple test endpoint to verify the module is working
     """
     return {"message": "Shortest Path module is working!", "status": "ok"}
-

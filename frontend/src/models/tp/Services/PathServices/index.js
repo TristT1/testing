@@ -1,13 +1,10 @@
-/**
- * Path Service Module
- * Provides path calculation, path management, and path optimization related functionality
- */
+// Path services exports
 
 // Import path calculation service functions
 import { 
   formatDistance, 
   calculatePathDistance, 
-  haversineDistance 
+  manhattanDistance 
 } from './PathCalculationService';
 
 // Import path management service functions
@@ -28,7 +25,7 @@ export {
   // Path calculation services
   formatDistance,
   calculatePathDistance,
-  haversineDistance,
+  manhattanDistance,
   
   // Path management services
   usePathManagement,

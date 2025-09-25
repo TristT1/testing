@@ -5,7 +5,7 @@ import {
 import { 
   calculateMidpoint, 
   formatDistance, 
-  haversineDistance,
+  manhattanDistance,
   safeSetSourceData
 } from './utils';
 
@@ -37,7 +37,7 @@ export const generateDistanceLabels = (path, pathType, locations) => {
     }
     
     // Calculate distance between two points
-    const distance = haversineDistance(
+    const distance = manhattanDistance(
       currentLocation.latitude,
       currentLocation.longitude,
       nextLocation.latitude,
@@ -63,6 +63,52 @@ export const generateDistanceLabels = (path, pathType, locations) => {
       }
     });
   }
+  
+  return distanceFeatures;
+};
+
+// Generate distance labels from GeoJSON FeatureCollection (for TP routes)
+export const generateDistanceLabelsFromGeoJSON = (geoJSON, pathType) => {
+  if (!geoJSON || !geoJSON.features || geoJSON.features.length === 0) {
+    return [];
+  }
+  
+  const distanceFeatures = [];
+  
+  geoJSON.features.forEach((feature) => {
+    if (feature.geometry.type === 'LineString' && feature.geometry.coordinates.length >= 2) {
+      const coordinates = feature.geometry.coordinates;
+      
+      // Generate labels for each segment in the route
+      for (let i = 0; i < coordinates.length - 1; i++) {
+        const startCoord = coordinates[i]; // [lng, lat]
+        const endCoord = coordinates[i + 1]; // [lng, lat]
+        
+        // Calculate distance between two points (convert to lat, lng for calculation)
+        const distance = manhattanDistance(
+          startCoord[1], startCoord[0], // lat, lng
+          endCoord[1], endCoord[0]     // lat, lng
+        );
+        
+        // Calculate midpoint for label position
+        const midpoint = calculateMidpoint(startCoord, endCoord);
+        
+        // Create label feature
+        distanceFeatures.push({
+          type: 'Feature',
+          geometry: {
+            type: 'Point',
+            coordinates: midpoint
+          },
+          properties: {
+            distance: formatDistance(distance),
+            pathType: pathType,
+            supplyIndex: feature.properties.supplyIndex || 0
+          }
+        });
+      }
+    }
+  });
   
   return distanceFeatures;
 };
@@ -101,8 +147,14 @@ export const updateDistanceLabels = ({
 
     // Generate distance label features for auto path
     let autoDistanceFeatures = [];
-    if (shouldShowAutoPath && autoPath && autoPath.length > 1) {
-      autoDistanceFeatures = generateDistanceLabels(autoPath, 'auto', locations);
+    if (shouldShowAutoPath && autoPath) {
+      if (autoPath.type === 'FeatureCollection' && autoPath.features) {
+        // Handle TP routes GeoJSON format
+        autoDistanceFeatures = generateDistanceLabelsFromGeoJSON(autoPath, 'auto');
+      } else if (Array.isArray(autoPath) && autoPath.length > 1) {
+        // Handle traditional location ID array format
+        autoDistanceFeatures = generateDistanceLabels(autoPath, 'auto', locations);
+      }
     }
     
     // Generate distance label features for custom path
@@ -132,16 +184,25 @@ export const updateDistanceLabels = ({
   }
 };
 
-// Set distance label layer visibility
+// Set distance label layer visibility - using VRP scaling mechanism
 export const setDistanceLabelsVisibility = (map, mapReady, shouldShowDistanceLabels) => {
   if (!map || !mapReady) return;
   
   try {
-    map.setLayoutProperty(
-      DISTANCE_LABELS_LAYER,
-      'visibility',
-      shouldShowDistanceLabels ? 'visible' : 'none'
-    );
+    // Check current zoom level before setting visibility
+    const currentZoom = map.getZoom();
+    const shouldAutoHide = currentZoom <= 8; // City level threshold
+    
+    let finalVisibility;
+    if (shouldAutoHide) {
+      // At city level, force hide regardless of shouldShowDistanceLabels
+      finalVisibility = 'none';
+    } else {
+      // At non-city level, respect shouldShowDistanceLabels parameter
+      finalVisibility = shouldShowDistanceLabels ? 'visible' : 'none';
+    }
+    
+    map.setLayoutProperty(DISTANCE_LABELS_LAYER, 'visibility', finalVisibility);
   } catch (err) {
     console.error("TSP Error setting distance label visibility:", err);
   }

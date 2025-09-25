@@ -1,0 +1,328 @@
+/* Layer control panel */
+.layer-control {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(5px);
+  z-index: 1000;
+  min-width: 280px;
+  max-width: 320px;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.layer-control.collapsed {
+  width: auto;
+  min-width: auto;
+}
+
+/* Control panel header */
+.layer-control-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(33, 150, 243, 0.1);
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease;
+}
+
+.layer-control-header:hover {
+  background: rgba(33, 150, 243, 0.15);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-icon {
+  font-size: 16px;
+}
+
+.header-title {
+  font-weight: 600;
+  color: #1976d2;
+  font-size: 14px;
+}
+
+
+
+.expand-icon {
+  font-size: 12px;
+  color: #666;
+  transition: transform 0.3s ease;
+}
+
+.expand-icon.expanded {
+  transform: rotate(180deg);
+}
+
+/* Control panel body */
+.layer-control-body {
+  padding: 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+
+
+/* Layer items */
+.layer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+/* Auto-hidden layer items */
+.layer-item.auto-hidden {
+  background: rgba(220, 53, 69, 0.1);
+  border-left: 3px solid #dc3545;
+  padding-left: 9px;
+  margin-left: -12px;
+  margin-right: -12px;
+  padding-right: 12px;
+}
+
+/* Disabled layer items */
+.layer-item.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+  background: rgba(108, 117, 125, 0.1);
+  border-left: 3px solid #6c757d;
+  padding-left: 16px;
+  margin-left: -12px;
+  margin-right: -12px;
+  padding-right: 12px;
+}
+
+/* Mode-disabled layer items */
+.layer-item.mode-disabled {
+  opacity: 0.7;
+  background: rgba(255, 152, 0, 0.1);
+  border-left: 3px solid #ff9800;
+  padding-left: 16px;
+  margin-left: -12px;
+  margin-right: -12px;
+  padding-right: 12px;
+  pointer-events: none;
+}
+
+.layer-item:last-of-type {
+  border-bottom: none;
+  margin-bottom: 16px;
+}
+
+.layer-info {
+  flex: 1;
+}
+
+.layer-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.layer-label {
+  font-weight: 500;
+  color: #333;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.layer-description {
+  font-size: 12px;
+  color: #666;
+  margin-left: 0px;
+  line-height: 1.3;
+}
+
+/* Auto-hide indicator */
+.auto-hide-indicator {
+  margin-left: 6px;
+  font-size: 12px;
+  opacity: 0.8;
+  cursor: help;
+}
+
+/* Mode-disabled indicator */
+.mode-disabled-indicator {
+  margin-left: 8px;
+  font-size: 12px;
+  opacity: 0.8;
+  cursor: help;
+}
+
+/* Description text in auto-hidden state */
+.layer-item.auto-hidden .layer-description {
+  color: #c82333;
+  font-style: italic;
+}
+
+/* Description text in disabled state */
+.layer-item.disabled .layer-description {
+  color: #6c757d;
+  font-style: italic;
+}
+
+/* Description text in mode-disabled state */
+.layer-item.mode-disabled .layer-description {
+  color: #ff6f00;
+  font-style: italic;
+}
+
+/* Mode-disabled hint text */
+.mode-disabled-hint {
+  color: #ff6f00;
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* Toggle controls */
+.layer-toggle {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  cursor: pointer;
+}
+
+.layer-toggle input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  border-radius: 24px;
+  transition: 0.3s;
+}
+
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.3s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.layer-toggle input:checked + .toggle-slider {
+  background-color: #4CAF50;
+}
+
+.layer-toggle input:checked + .toggle-slider:before {
+  transform: translateX(20px);
+}
+
+.layer-toggle:hover .toggle-slider {
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+}
+
+/* Disabled toggles */
+.layer-toggle.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.layer-toggle.disabled input:disabled {
+  cursor: not-allowed;
+}
+
+.layer-toggle.disabled .toggle-slider {
+  background-color: #6c757d !important;
+  cursor: not-allowed;
+}
+
+
+
+/* Animation effects */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.layer-control-body {
+  animation: slideIn 0.3s ease;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .layer-control {
+    top: 60px;
+    right: 10px;
+    max-width: 260px;
+    min-width: 240px;
+  }
+  
+  .layer-control-header {
+    padding: 10px 14px;
+  }
+  
+  .layer-control-body {
+    padding: 12px;
+  }
+  
+  .header-title {
+    font-size: 13px;
+  }
+  
+  .layer-label {
+    font-size: 13px;
+  }
+  
+  .layer-description {
+    font-size: 11px;
+  }
+}
+
+/* Dark theme support */
+@media (prefers-color-scheme: dark) {
+  .layer-control {
+    background: rgba(30, 30, 30, 0.95);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  .layer-control-header {
+    background: rgba(33, 150, 243, 0.2);
+  }
+  
+  .header-title {
+    color: #64b5f6;
+  }
+  
+  .layer-label {
+    color: #e0e0e0;
+  }
+  
+  .layer-description {
+    color: #bbb;
+  }
+}

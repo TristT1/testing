@@ -46,14 +46,6 @@ const SimulationsPage = () => {
       level: 'Advanced',
       imageText: 'MMT'
     },
-    {
-      id: 6,
-      title: 'Lab/Experimental Mode',
-      description: 'Test your own graph algorithms or contribute new logic in development mode.',
-      route: '/lab',
-      level: 'Experimental',
-      imageText: 'LAB'
-    }
   ];
 
   return (

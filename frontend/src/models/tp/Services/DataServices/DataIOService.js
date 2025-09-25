@@ -1,7 +1,4 @@
-/**
- * Data Import/Export Service
- * Handles functionality related to data file import/export
- */
+// Data import/export functions
 import { v4 as uuidv4 } from 'uuid';
 
 // Define LocationType constant directly to avoid circular imports
@@ -12,6 +9,7 @@ const LocationType = {
   WAYPOINT: 'waypoint'
 };
 
+// Export locations as JSON
 export const exportLocationsToJson = (locations, filename = "locations.json") => {
   try {
     // Format data for future import
@@ -53,6 +51,7 @@ export const exportLocationsToJson = (locations, filename = "locations.json") =>
   }
 };
 
+// Import locations from JSON
 export const importLocationsFromJson = (file) => {
   return new Promise((resolve, reject) => {
     try {
@@ -102,6 +101,7 @@ export const importLocationsFromJson = (file) => {
   });
 };
 
+// Import from CSV - expects: Number,Type,Quantity,Address,Latitude,Longitude
 export const importLocationsFromCsv = async (file) => {
   try {
     if (!file) {
@@ -123,6 +123,8 @@ export const importLocationsFromCsv = async (file) => {
 
     // Parse CSV lines (skip header if present)
     const locations = [];
+    const validationErrors = [];
+    const skippedEntries = [];
     let startIndex = 0;
     
     // Check if first line is header
@@ -134,9 +136,7 @@ export const importLocationsFromCsv = async (file) => {
     for (let i = startIndex; i < lines.length; i++) {
       const line = lines[i];
       
-      // Enhanced CSV parsing to handle addresses with commas
-      // We know the format: Number,Type,Quantity,Address,Latitude,Longitude
-      // We'll split from the end to get coordinates first, then reconstruct address
+      // Parse CSV line - format: Number,Type,Quantity,Address,Latitude,Longitude
       const columns = line.split(',').map(col => col.trim());
       
       // console.log(`Line ${i + 1}: "${line}" -> ${columns.length} columns:`, columns);
@@ -146,14 +146,13 @@ export const importLocationsFromCsv = async (file) => {
         continue;
       }
       
-      // Extract fixed fields: last 2 are coordinates, first 3 are number/type/quantity
+      // Extract fields
       const longitude = columns[columns.length - 1];
       const latitude = columns[columns.length - 2];
       const number = columns[0];
       const type = columns[1];
       const quantity = columns[2];
-      
-      // Address is everything between quantity and latitude (may contain commas)
+      // Address may contain commas
       const addressParts = columns.slice(3, columns.length - 2);
       const address = addressParts.join(',').trim();
 
@@ -177,8 +176,28 @@ export const importLocationsFromCsv = async (file) => {
       }
 
       // Validate quantity
-      if (isNaN(quantityParsed) || quantityParsed <= 0) {
-        console.warn(`Skipping line ${i + 1}: invalid quantity - "${quantity}"(${quantityParsed})`);
+      let quantityError = null;
+      if (quantity === undefined || quantity === null || quantity === '') {
+        quantityError = 'Quantity is required';
+      } else if (isNaN(quantityParsed)) {
+        quantityError = `Invalid quantity "${quantity}" - must be a number`;
+      } else if (quantityParsed <= 0) {
+        quantityError = `Invalid quantity ${quantityParsed} - must be positive`;
+      } else if (!Number.isInteger(quantityParsed)) {
+        quantityError = `Invalid quantity ${quantityParsed} - must be a whole number (no decimals)`;
+      }
+      
+      if (quantityError) {
+        const errorEntry = {
+          lineNumber: i + 1,
+          rawLine: lines[i],
+          number: numberParsed || 'unknown',
+          type: type || 'unknown',
+          error: quantityError
+        };
+        validationErrors.push(errorEntry);
+        skippedEntries.push(errorEntry);
+        console.warn(`Skipping line ${i + 1}: ${quantityError} - "${quantity}"`);
         continue;
       }
 
@@ -189,7 +208,7 @@ export const importLocationsFromCsv = async (file) => {
         continue;
       }
 
-      // Determine location type for visualization
+      // Set location type
       let locationType = LocationType.NORMAL;
       if (normalizedType === 'supply') {
         locationType = LocationType.START; // Use START type for supply points
@@ -210,7 +229,7 @@ export const importLocationsFromCsv = async (file) => {
         address: address
       };
       
-      console.log(`📍 CSV imported location ${numberParsed}:`, {
+      console.log(`CSV imported location ${numberParsed}:`, {
         name: locationObj.name,
         latitude: locationObj.latitude,
         longitude: locationObj.longitude,
@@ -222,11 +241,23 @@ export const importLocationsFromCsv = async (file) => {
     }
 
     if (locations.length === 0) {
-      throw new Error('No valid location points found in CSV file');
+      if (validationErrors.length > 0) {
+        throw new Error(`No valid location points found. All ${validationErrors.length} entries had validation errors.`);
+      } else {
+        throw new Error('No valid location points found in CSV file');
+      }
     }
 
     console.log(`Successfully imported ${locations.length} locations from CSV`);
-    return locations;
+    
+    // Return results
+    return {
+      locations: locations,
+      validationErrors: validationErrors,
+      skippedEntries: skippedEntries,
+      totalProcessed: lines.length - startIndex,
+      successfullyImported: locations.length
+    };
 
   } catch (error) {
     console.error('Error importing CSV file:', error);

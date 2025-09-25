@@ -1,18 +1,17 @@
 // Path calculation utilities for CustomMode
 
-// Calculate distance between two points using Haversine formula
-export const calculateHaversineDistance = (point1, point2) => {
-  const R = 6371; // Earth's radius in km
-  const dLat = (point2.latitude - point1.latitude) * (Math.PI / 180);
-  const dLon = (point2.longitude - point1.longitude) * (Math.PI / 180);
+// Calculate distance between two points using Manhattan formula
+export const calculateManhattanDistance = (point1, point2) => {
+  // Convert degree differences to approximate kilometers
+  const lat_diff = Math.abs(point2.latitude - point1.latitude);
+  const lng_diff = Math.abs(point2.longitude - point1.longitude);
   
-  const a = 
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(point1.latitude * (Math.PI / 180)) * Math.cos(point2.latitude * (Math.PI / 180)) * 
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  // Approximate conversion: 1 degree ≈ 111 km
+  const lat_km = lat_diff * 111.0;
+  const lng_km = lng_diff * 111.0;
   
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
+  // Manhattan distance in kilometers
+  return lat_km + lng_km;
 };
 
 // Calculate total path distance
@@ -23,7 +22,7 @@ export const calculatePathDistance = (customPath) => {
   for (let i = 0; i < customPath.length - 1; i++) {
     const point1 = customPath[i];
     const point2 = customPath[i + 1];
-    distance += calculateHaversineDistance(point1, point2);
+    distance += calculateManhattanDistance(point1, point2);
   }
   
   return distance.toFixed(2);

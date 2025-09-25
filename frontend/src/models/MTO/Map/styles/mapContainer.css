@@ -1,0 +1,96 @@
+/* Base map container styles */
+.map-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  touch-action: none;
+}
+
+/* MTO specific map container */
+.mto-map-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.map {
+  height: 100%;
+  width: 100%;
+  position: absolute !important;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.mode-indicator {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 10;
+  background-color: rgba(255, 255, 255, 0.8);
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #333;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.mode-indicator.clickable {
+  background-color: rgba(230, 26, 26, 0.9);
+  color: white;
+}
+
+/* Set crosshair cursor */
+.map-point-mode .map {
+  cursor: crosshair;
+}
+
+/* Set pointer cursor */
+.map-custom-mode .map {
+  cursor: pointer;
+}
+
+/* Ensure map controls are in front */
+.mapboxgl-ctrl-group {
+  z-index: 20 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+/* Ensure map controls and markers are not affected */
+.mapboxgl-marker,
+.mapboxgl-popup,
+.mapboxgl-ctrl-group,
+.mapboxgl-ctrl-logo {
+  pointer-events: auto !important;
+  z-index: 10 !important;
+}
+
+/* Path point connection line styles */
+.mapboxgl-canvas-container.mapboxgl-interactive {
+  cursor: default;
+}
+
+/* Cursor in map point marking mode */
+.map-point-mode .mapboxgl-canvas-container.mapboxgl-interactive {
+  cursor: crosshair;
+}
+
+/* Cursor in custom path mode */
+.map-custom-mode .mapboxgl-canvas-container.mapboxgl-interactive {
+  cursor: pointer;
+}
+
+.map-custom-mode .mapboxgl-canvas {
+  cursor: pointer !important;
+} 

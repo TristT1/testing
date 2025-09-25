@@ -3,17 +3,19 @@
  */
 
 /* ===== Path lines and distance label styles ===== */
+/* Segment distance bubbles shown on the map */
 .distance-label {
-  background-color: rgba(255, 255, 255, 0.8);
-  border-radius: 3px;
-  padding: 2px 4px;
-  font-size: 10px;
-  color: #333;
-  pointer-events: none;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  position: absolute;
-  white-space: nowrap;
+  background: rgba(255,255,255,0.92);
+  border: 1px solid rgba(0,0,0,0.06);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 12px;
+  line-height: 1.2;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.15);
+  user-select: none;
+  pointer-events: none; /* never block map clicks */
 }
+
 
 /* Map point mode styles */
 .map-pointing-mode {

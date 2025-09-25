@@ -1,0 +1,24 @@
+{
+  "paths": {
+    "path_bf59a1d4-223c-46b9-b568-a95c9966153c": {
+      "id": "path_bf59a1d4-223c-46b9-b568-a95c9966153c",
+      "group_id": "demo-tp",
+      "module": "tsp",
+      "created_at": "2025-09-25T22:25:57.230743",
+      "path_type": "user",
+      "path": [
+        "b496cc83-b27f-453c-914c-db5499a8d010",
+        "dd3c2ee0-a130-41a5-ae80-f6d9a8a7c2ee",
+        "e4203cb2-6c76-4b87-868d-df3386d7a653",
+        "6f0ec088-17a2-4013-8675-b9b8794a36a7"
+      ],
+      "distance": 8.41,
+      "duration": null,
+      "metadata": {
+        "module": "tp",
+        "closeLoop": false
+      }
+    }
+  },
+  "last_updated": "2025-09-25T22:25:57.230743"
+}

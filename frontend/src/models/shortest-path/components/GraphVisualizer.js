@@ -17,7 +17,10 @@ const GraphVisualizer = ({
   onNodeClick,
   width = 600,
   height = 400,
-  stepData = null
+  stepData = null,
+  customPath = [],
+  optimalPath = [],
+  showOptimalPath = true
 }) => {
   const canvasRef = useRef(null);
   const [hoveredNode, setHoveredNode] = useState(null);
@@ -32,6 +35,8 @@ const GraphVisualizer = ({
     nodeVisited: '#48bb78',
     edge: '#848484',
     edgePath: '#44b700',
+    edgeCustomPath: '#ff6b35', // Orange for custom path
+    edgeOptimalPath: '#4ecdc4', // Teal for optimal path
     text: '#333333',
     border: '#666666'
   };
@@ -79,6 +84,38 @@ const GraphVisualizer = ({
     });
   };
 
+  // Helper function to determine edge type and styling
+  const getEdgeStyle = (fromNodeId, toNodeId) => {
+    // Check if edge is in custom path
+    const customPathIndex1 = customPath.indexOf(fromNodeId);
+    const customPathIndex2 = customPath.indexOf(toNodeId);
+    const isInCustomPath = customPathIndex1 !== -1 && customPathIndex2 !== -1;
+    const isCustomConsecutive = isInCustomPath && Math.abs(customPathIndex1 - customPathIndex2) === 1;
+
+    // Check if edge is in optimal path
+    const optimalPathIndex1 = optimalPath.indexOf(fromNodeId);
+    const optimalPathIndex2 = optimalPath.indexOf(toNodeId);
+    const isInOptimalPath = optimalPathIndex1 !== -1 && optimalPathIndex2 !== -1;
+    const isOptimalConsecutive = isInOptimalPath && Math.abs(optimalPathIndex1 - optimalPathIndex2) === 1;
+
+    // Check if edge is in original selected path (algorithm mode)
+    const selectedPathIndex1 = selectedPath.indexOf(fromNodeId);
+    const selectedPathIndex2 = selectedPath.indexOf(toNodeId);
+    const isInSelectedPath = selectedPathIndex1 !== -1 && selectedPathIndex2 !== -1;
+    const isSelectedConsecutive = isInSelectedPath && Math.abs(selectedPathIndex1 - selectedPathIndex2) === 1;
+
+    // Priority: Custom path > Optimal path > Selected path > Default
+    if (isInCustomPath && isCustomConsecutive) {
+      return { color: COLORS.edgeCustomPath, width: 5, priority: 3 };
+    } else if (isInOptimalPath && isOptimalConsecutive && showOptimalPath) {
+      return { color: COLORS.edgeOptimalPath, width: 4, priority: 2 };
+    } else if (isInSelectedPath && isSelectedConsecutive) {
+      return { color: COLORS.edgePath, width: 4, priority: 1 };
+    } else {
+      return { color: COLORS.edge, width: 3, priority: 0 };
+    }
+  };
+
   // Draw the graph
   const drawGraph = () => {
     const canvas = canvasRef.current;
@@ -108,14 +145,12 @@ const GraphVisualizer = ({
         const fromPos = transformCoord(fromNode.x, fromNode.y, transform);
         const toPos = transformCoord(toNode.x, toNode.y, transform);
         
-        const isInPath = selectedPath.includes(fromNode.id) && selectedPath.includes(toNode.id);
-        const pathIndex1 = selectedPath.indexOf(fromNode.id);
-        const pathIndex2 = selectedPath.indexOf(toNode.id);
-        const isConsecutive = Math.abs(pathIndex1 - pathIndex2) === 1;
+        // Get edge styling based on path types
+        const edgeStyle = getEdgeStyle(fromNode.id, toNode.id);
         
         // Edge styling
-        ctx.strokeStyle = isInPath && isConsecutive ? COLORS.edgePath : COLORS.edge;
-        ctx.lineWidth = isInPath && isConsecutive ? 4 : 3; // Increased line width
+        ctx.strokeStyle = edgeStyle.color;
+        ctx.lineWidth = edgeStyle.width;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         
@@ -253,7 +288,7 @@ const GraphVisualizer = ({
   // Redraw when data changes
   useEffect(() => {
     drawGraph();
-  }, [nodes, edges, selectedPath, hoveredNode, stepData]);
+  }, [nodes, edges, selectedPath, hoveredNode, stepData, customPath, optimalPath, showOptimalPath]);
 
   return (
     <div className="graph-visualizer">

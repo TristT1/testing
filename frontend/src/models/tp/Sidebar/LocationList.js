@@ -19,7 +19,7 @@ export const initialLocations = [
 ];
 
 const LocationList = ({ 
-  locations, 
+  locations: passedLocations, 
   mode,
   readOnly = false,       // Whether in read-only mode
   showActions = true,     // Whether to show action buttons
@@ -27,7 +27,18 @@ const LocationList = ({
   onLocationChange
 }) => {
   // Get jump to location functionality from TP context
-  const { jumpToLocation } = useTp();
+  const { jumpToLocation, locations: contextLocations, setLocations } = useTp();
+  
+  // Use passed locations or fall back to context locations, ensure it's always an array
+  const rawLocations = passedLocations || contextLocations || [];
+  
+  // Additional safety check
+  const locations = Array.isArray(rawLocations) ? rawLocations : [];
+  if (!Array.isArray(rawLocations)) {
+    console.warn('LocationList: locations is not an array, defaulting to empty array');
+  }
+  
+  const handleLocationChange = onLocationChange || setLocations;
   
   // Handle clicking on a location to jump to it on the map
   const handleLocationClick = (location) => {
@@ -57,7 +68,7 @@ const LocationList = ({
       quantity: loc.quantity
     })));
     
-    onLocationChange(renumberedLocations);
+    handleLocationChange(renumberedLocations);
   };
 
 
@@ -94,7 +105,7 @@ const LocationList = ({
               >
                 <div className="location-content">
                   <div className="location-main">
-                    {location.number || location.name}. {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
+                    {location.number || location.name}. {(location.latitude || 0).toFixed(4)}, {(location.longitude || 0).toFixed(4)}
                   </div>
                   {location.tpType && (
                     <div className="location-details">

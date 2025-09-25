@@ -63,4 +63,3 @@ class GraphData(BaseModel):
     edges: List[Edge] = Field(..., description="All edges in the graph")
     name: Optional[str] = Field(None, description="Graph name/identifier")
     description: Optional[str] = Field(None, description="Graph description")
-

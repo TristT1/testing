@@ -3,6 +3,8 @@ import { updateLocations } from '../MapMarkers';
 import { updateAutoPath, updateCustomPath, setPathVisibility } from '../PathRenderer';
 import { updateDistanceLabels, setDistanceLabelsVisibility } from '../DistanceLabels';
 import { CITY_ZOOM_THRESHOLD } from '../constants';
+import { smartRefreshManager } from '../../utils/smartRefresh';
+import { mapDebug } from '../../utils/debug';
 
 export const useMapData = ({
   map,
@@ -37,18 +39,12 @@ export const useMapData = ({
       }),
       
       // Medium priority: path visibility
-      () => {
-        if (showAutoPath) {
-          setPathVisibility({ map: map.current, pathType: 'auto', visible: true });
-        } else {
-          setPathVisibility({ map: map.current, pathType: 'auto', visible: false });
-        }
-        if (showCustomPath) {
-          setPathVisibility({ map: map.current, pathType: 'custom', visible: true });
-        } else {
-          setPathVisibility({ map: map.current, pathType: 'custom', visible: false });
-        }
-      },
+      () => setPathVisibility(
+        map.current, 
+        mapReady, 
+        showAutoPath, 
+        showCustomPath
+      ),
       
       // Medium priority: path data
       () => updateAutoPath({
@@ -106,9 +102,9 @@ export const useMapData = ({
       }
     ];
 
-    // Execute updates directly
-    updates.forEach((updateFn) => {
-      updateFn();
+    // Execute updates with smart refresh manager
+    updates.forEach((updateFn, index) => {
+      smartRefreshManager.queueUpdate(updateFn, index);
     });
 
   }, [
@@ -131,16 +127,12 @@ export const useMapData = ({
     if (!map.current || !mapReady || !sourcesReadyRef.current) return;
 
     // Immediate visibility updates for responsive UI
-    if (showAutoPath) {
-      setPathVisibility({ map: map.current, pathType: 'auto', visible: true });
-    } else {
-      setPathVisibility({ map: map.current, pathType: 'auto', visible: false });
-    }
-    if (showCustomPath) {
-      setPathVisibility({ map: map.current, pathType: 'custom', visible: true });
-    } else {
-      setPathVisibility({ map: map.current, pathType: 'custom', visible: false });
-    }
+    setPathVisibility(
+      map.current, 
+      mapReady, 
+      showAutoPath, 
+      showCustomPath
+    );
     
     setDistanceLabelsVisibility(
       map.current, 

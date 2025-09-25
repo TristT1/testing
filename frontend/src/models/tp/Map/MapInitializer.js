@@ -16,6 +16,7 @@ import {
 } from './constants';
 import { LocationType } from '../Sidebar/LocationList';
 import { setupMarkerHoverEvents } from './MapMarkers';
+import { mapDebug } from '../utils/debug';
 
 // Initialize map with all required map layers
 export const initializeMap = ({
@@ -144,7 +145,13 @@ export const initializeMap = ({
             'visibility': 'visible'
           },
           paint: {
-            'line-color': PATH_STYLES.auto.color,
+            // Use dynamic color from feature properties, fallback to default
+            'line-color': [
+              'case',
+              ['has', 'route_color'],
+              ['get', 'route_color'],
+              PATH_STYLES.auto.color // Default color
+            ],
             'line-width': PATH_STYLES.auto.width,
             'line-opacity': PATH_STYLES.auto.opacity
           }
@@ -288,43 +295,30 @@ export const initializeMapLayers = (map, shouldShowDistanceLabels) => {
     type: 'circle',
     source: POINTS_SOURCE,
     paint: {
-      // Circle color - set based on point type (TP module prioritizes type over isStart)
+      // Circle color - set based on TP type (supply/demand) or fallback to location type
       'circle-color': [
         'case',
+        ['==', ['get', 'tpType'], 'supply'], MARKER_COLORS[LocationType.START],      // Supply - Green
+        ['==', ['get', 'tpType'], 'demand'], MARKER_COLORS[LocationType.WAYPOINT],   // Demand - Blue
         ['==', ['get', 'type'], LocationType.START], MARKER_COLORS[LocationType.START],
         ['==', ['get', 'type'], LocationType.END], MARKER_COLORS[LocationType.END],
         ['==', ['get', 'type'], LocationType.WAYPOINT], MARKER_COLORS[LocationType.WAYPOINT],
         ['==', ['get', 'isStart'], true], MARKER_COLORS[LocationType.START],
         MARKER_COLORS[LocationType.NORMAL]
       ],
-      // Responsive circle size - based on zoom level (enhanced scaling)
+      // Circle size - using VRP scaling mechanism
       'circle-radius': [
         'interpolate',
         ['linear'],
         ['zoom'],
-        6, 4,    // Zoom level 6: radius 4px (country level)
-        8, 6,    // Zoom level 8: radius 6px (city level)
-        10, 10,  // Zoom level 10: radius 10px
-        12, 14,  // Zoom level 12: radius 14px (default size)
-        14, 18,  // Zoom level 14: radius 18px
-        16, 24,  // Zoom level 16: radius 24px (street level)
-        18, 30,  // Zoom level 18: radius 30px (building level)
-        20, 36   // Zoom level 20: radius 36px (max zoom)
+        8, ['case', ['==', ['get', 'isStart'], true], 4, 3],    // Very zoomed out: small dots
+        10, ['case', ['==', ['get', 'isStart'], true], 6, 5],   // City level: medium dots
+        12, ['case', ['==', ['get', 'isStart'], true], 18, 16], // District level: full circles with numbers
+        15, ['case', ['==', ['get', 'isStart'], true], 20, 18], // Street level: larger circles
+        18, ['case', ['==', ['get', 'isStart'], true], 22, 20]  // Building level: largest circles
       ],
-      // Responsive stroke width (enhanced scaling)
-      'circle-stroke-width': [
-        'interpolate',
-        ['linear'],
-        ['zoom'],
-        6, 0.5,  // Country level: very thin stroke
-        8, 1,    // City level: thin stroke
-        10, 1.5, // Intermediate level
-        12, 2,   // Default level: normal stroke
-        14, 2.5, // Intermediate level
-        16, 3,   // Street level: thick stroke
-        18, 4,   // Building level: thicker stroke
-        20, 5    // Max zoom: thickest stroke
-      ],
+      // Stroke width
+      'circle-stroke-width': 2,
       'circle-stroke-color': '#ffffff',
       'circle-opacity': 0.9
     }
@@ -338,19 +332,16 @@ export const initializeMapLayers = (map, shouldShowDistanceLabels) => {
     layout: {
       'text-field': ['get', 'number'],
       'text-font': ['Open Sans Semibold', 'Arial Unicode MS Bold'],
-      // Responsive text size - based on zoom level (enhanced scaling)
+      // Text size - using VRP scaling mechanism (hidden at low zoom)
       'text-size': [
         'interpolate',
         ['linear'],
         ['zoom'],
-        6, 8,    // Zoom level 6: text 8px (country level)
-        8, 10,   // Zoom level 8: text 10px (city level)
-        10, 14,  // Zoom level 10: text 14px
-        12, 18,  // Zoom level 12: text 18px (default size)
-        14, 22,  // Zoom level 14: text 22px
-        16, 26,  // Zoom level 16: text 26px (street level)
-        18, 32,  // Zoom level 18: text 32px (building level)
-        20, 40   // Zoom level 20: text 40px (max zoom)
+        8, 0,   // Zoom 8: no text (invisible)
+        10, 0,  // Zoom 10: no text (invisible)
+        12, ['case', ['==', ['get', 'isStart'], true], 16, 14], // Zoom 12+: show numbers
+        15, ['case', ['==', ['get', 'isStart'], true], 18, 16], // Zoom 15+: larger text
+        18, ['case', ['==', ['get', 'isStart'], true], 20, 18]  // Zoom 18+: largest text
       ],
       'text-allow-overlap': true,
       'text-ignore-placement': true,
@@ -360,21 +351,19 @@ export const initializeMapLayers = (map, shouldShowDistanceLabels) => {
     },
     paint: {
       'text-color': '#ffffff',
-      // Responsive text halo width (enhanced scaling)
-      'text-halo-width': [
+      // Text opacity - using VRP scaling mechanism (fully hidden at low zoom levels)
+      'text-opacity': [
         'interpolate',
         ['linear'],
         ['zoom'],
-        6, 0.2,   // Country level: very thin halo
-        8, 0.3,   // City level: thin halo
-        10, 0.4,  // Intermediate level
-        12, 0.6,  // Default level: normal halo
-        14, 0.8,  // Intermediate level
-        16, 1.0,  // Street level: thick halo
-        18, 1.4,  // Building level: thicker halo
-        20, 1.8   // Max zoom: thickest halo
+        8, 0,    // Zoom 8: completely hidden
+        10, 0,   // Zoom 10: completely hidden
+        11, 0,   // Zoom 11: completely hidden
+        12, 1.0, // Zoom 12+: fully visible
+        18, 1.0  // Zoom 18: fully visible
       ],
-      'text-halo-color': 'rgba(0,0,0,0.3)'
+      // Remove text halo for cleaner look inside circles (VRP style)
+      'text-halo-width': 0
     }
   });
   
@@ -393,7 +382,7 @@ export const initializeMapLayers = (map, shouldShowDistanceLabels) => {
     }
   });
   
-  // 5. Add auto path line layer
+  // 5. Add auto path line layer with dynamic color support
   map.addLayer({
     id: AUTO_PATH_LAYER,
     type: 'line',
@@ -404,7 +393,13 @@ export const initializeMapLayers = (map, shouldShowDistanceLabels) => {
       'visibility': 'visible' // Initially set to visible, controlled by separate useEffect
     },
     paint: {
-      'line-color': PATH_STYLES.auto.color,
+      // Use dynamic color from feature properties, fallback to default
+      'line-color': [
+        'case',
+        ['has', 'route_color'],
+        ['get', 'route_color'],
+        PATH_STYLES.auto.color // Default color
+      ],
       // Responsive auto path line width
       'line-width': [
         'interpolate',
@@ -482,16 +477,16 @@ export const initializeMapLayers = (map, shouldShowDistanceLabels) => {
     layout: {
       'text-field': ['get', 'distance'],
       'text-font': ['Open Sans Semibold', 'Arial Unicode MS Bold'],
-      // Responsive distance label text size
+      // Responsive text size - using VRP scaling mechanism
       'text-size': [
         'interpolate',
         ['linear'],
         ['zoom'],
-        8, 10,   // Zoom level 8: text 10px (city level)
-        10, 12,  // Zoom level 10: text 12px
-        12, 14,  // Zoom level 12: text 14px (default size)
-        15, 16,  // Zoom level 15: text 16px (street level)
-        18, 20   // Zoom level 18: text 20px (building level)
+        10, 0,  // Zoom 10: no text (invisible)
+        11, 12, // Zoom 11: small text (district level)
+        12, 14, // Zoom 12: normal text
+        15, 16, // Zoom 15: larger text
+        18, 18  // Zoom 18: largest text
       ],
       'text-allow-overlap': true,
       'text-ignore-placement': true,
@@ -502,17 +497,20 @@ export const initializeMapLayers = (map, shouldShowDistanceLabels) => {
     },
     paint: {
       'text-color': '#000000',
-      // Responsive distance label halo width
-      'text-halo-width': [
+      'text-halo-width': 3,
+      'text-halo-color': 'rgba(255,255,255,0.95)',
+      // Responsive opacity - using VRP scaling mechanism (auto show at district level)
+      'text-opacity': [
         'interpolate',
         ['linear'],
         ['zoom'],
-        8, 1.5,   // City level: thin halo
-        12, 2,    // Default level: normal halo
-        15, 2.5,  // Street level: thick halo
-        18, 3     // Building level: thickest halo
-      ],
-      'text-halo-color': 'rgba(255,255,255,0.9)'
+        8, 0,   // Zoom 8: completely hidden
+        9, 0,   // Zoom 9: completely hidden
+        10, 0,  // Zoom 10: completely hidden (city level)
+        11, 0.8, // Zoom 11: show at district level
+        12, 0.9, // Zoom 12+: fully visible
+        18, 0.9  // Zoom 18: fully visible
+      ]
     }
   });
   

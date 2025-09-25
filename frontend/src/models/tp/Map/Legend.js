@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { useTp } from '../context/TpContext';
 import { shouldShowAutoPath, shouldShowCustomPath, hasPathsToShow } from '../Services';
-// Path display styles are already imported in unified styles
+// Path styles imported in main styles
 // No need to import './PathDisplay.css' separately
 
 /**

@@ -5,7 +5,7 @@ import {
 import { 
   calculateMidpoint, 
   formatDistance, 
-  haversineDistance,
+  manhattanDistance,
   safeSetSourceData
 } from './utils';
 
@@ -37,7 +37,7 @@ export const generateDistanceLabels = (path, pathType, locations) => {
     }
     
     // Calculate distance between two points
-    const distance = haversineDistance(
+    const distance = manhattanDistance(
       currentLocation.latitude,
       currentLocation.longitude,
       nextLocation.latitude,

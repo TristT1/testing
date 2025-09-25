@@ -1,0 +1,112 @@
+/* Map marker point styles - optimized for number containment */
+.custom-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background-color: #e74c3c;
+  border: 2px solid white;
+  border-radius: 50%;
+  color: white;
+  font-weight: bold;
+  font-size: 13px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.2s;
+  text-align: center;
+  line-height: 1;
+}
+
+.custom-marker span {
+  display: block;
+  text-align: center;
+  line-height: 1;
+  width: 100%;
+  /* Prevent text from overflowing the circle */
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+/* Ensure numbers fit perfectly in circles */
+.custom-marker span,
+.start-marker span {
+  font-feature-settings: 'tnum' 1; /* Use tabular numbers for consistent width */
+  letter-spacing: -0.5px; /* Slightly tighter letter spacing */
+}
+
+.start-marker {
+  background-color: #2196F3;
+  width: 36px;
+  height: 36px;
+  z-index: 6;
+  font-size: 15px;
+  border: 3px solid white;
+  /* Ensure start point numbers are perfectly centered */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.custom-marker:hover {
+  transform: scale(1.2);
+  z-index: 2;
+}
+
+.marker-label {
+  font-size: 12px;
+  text-align: center;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+/* Mapbox popup custom styles */
+.mapboxgl-popup {
+  max-width: 200px;
+  z-index: 10;
+}
+
+.mapboxgl-popup-content {
+  padding: 10px;
+  font-size: 12px;
+}
+
+.mapboxgl-popup-content strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #333;
+  font-size: 16px;
+}
+
+.mapboxgl-popup-close-button {
+  font-size: 16px;
+  color: #777;
+}
+
+/* Leaflet popup custom styles */
+.leaflet-popup-content {
+  margin: 10px;
+  font-size: 13px;
+}
+
+.leaflet-popup-content strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+/* Mapbox GL specific marker text optimization */
+.mapboxgl-canvas-container .mapboxgl-marker {
+  /* Ensure Mapbox markers are perfectly centered */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Optimize text rendering for sharp circle markers */
+.mapboxgl-map {
+  text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+} 

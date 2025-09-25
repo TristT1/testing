@@ -2,9 +2,9 @@ import React, { createContext, useContext, useState, useRef, useCallback, useMem
 import { 
   getVisiblePaths, 
   useMapPointSelect,
-  useModeSwitching,
-  cleanupVrpSession
+  useModeSwitching
 } from '../Services';
+import { cleanupVrpSession } from '../Services/UtilityServices/SessionService';
 import { usePureMemoryPathManagement } from '../Services/PathServices/PureMemoryPathService';
 
 // Create context

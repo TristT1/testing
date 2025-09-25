@@ -1,68 +1,250 @@
-import React, { useState } from 'react';
+// frontend/src/models/tp/Sidebar/modes/CustomMode/index.js
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import LocationList from '../../LocationList';
 import ModeHelpTooltip from './components/ModeHelpTooltip';
 import { useTp } from '../../../context/TpContext';
-import { solveOsmTransport } from '../../../Services/PathServices/ApiService';
+import { computeCustomDistanceKm } from '../../../Services/PathServices/PathCalculationService';
+import { API_BASE_URL } from '../../../../../config';
 import '../../styles/modes/customMode.css';
 
+const apiBase = API_BASE_URL?.replace(/\/$/, '') || 'http://127.0.0.1:8000';
+
+/** Display labeller: S1 / D2 (Name) for path preview */
+function createDisplayLabeller(locations) {
+  const counts = { supply: 0, demand: 0 };
+  const byId = {};
+  locations.forEach((l) => {
+    const t = (l.tpType || '').toLowerCase();
+    if (t === 'supply' || t === 'demand') {
+      counts[t] += 1;
+      const tag = t === 'supply' ? `S${counts[t]}` : `D${counts[t]}`;
+      byId[l.id] = l.name ? `${tag} (${l.name})` : tag;
+    } else {
+      byId[l.id] = l.name || l.id || '•';
+    }
+  });
+  return (idOrObj) => {
+    const id = typeof idOrObj === 'string' ? idOrObj : idOrObj?.id;
+    return byId[id] || id || '•';
+  };
+}
+
+/** Build a compact signature to avoid redundant distance recomputes */
+function buildDistanceSig(locations, path) {
+  const locSig = (locations || [])
+    .map(l => `${l.id}:${+l.latitude},${+l.longitude}`)
+    .join('|');
+  const pathSig = (path || [])
+    .map(x => (typeof x === 'string' ? x : x?.id))
+    .join('>');
+  return `${locSig}::${pathSig}`;
+}
+
 export default function CustomMode() {
-  const { 
+  const {
     locations, setLocations,
     addPointType, toggleAddPointType,
-    defaultQuantity, setDefaultQuantity
+    defaultQuantity, setDefaultQuantity,
+    customPath, setPath,
+    setMapPointSelect, clearMapPointSelect,
   } = useTp();
 
   const [showHelp, setShowHelp] = useState(false);
-  const [solveLoading, setSolveLoading] = useState(false);
-  const [solveError, setSolveError] = useState('');
-  const [solveResult, setSolveResult] = useState(null);
+  const [groupId, setGroupId] = useState('demo-tp');
 
-  const handleSolveClick = async () => {
-    setSolveError(''); setSolveResult(null); setSolveLoading(true);
+  // options & messages
+  const [closeLoop, setCloseLoop] = useState(false);
+  const [saveLoading, setSaveLoading] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [saveOk, setSaveOk] = useState('');
+
+  // header totals (Supply / Demand / Balanced)
+  const totals = useMemo(() => {
+    const sup = locations
+      .filter(l => (l.tpType || '').toLowerCase() === 'supply')
+      .reduce((s, l) => s + Number(l.quantity || 0), 0);
+    const dem = locations
+      .filter(l => (l.tpType || '').toLowerCase() === 'demand')
+      .reduce((s, l) => s + Number(l.quantity || 0), 0);
+    return { sup, dem, balanced: sup === dem };
+  }, [locations]);
+
+  // effective path (optional loop for display/save)
+  const effectivePath = useMemo(() => {
+    const p = Array.isArray(customPath) ? customPath : [];
+    if (p.length < 2 || !closeLoop) return p;
+    return [...p, p[0]];
+  }, [customPath, closeLoop]);
+
+  // Map click → toggle last / append id
+  useEffect(() => {
+    setMapPointSelect((idOrObj) => {
+      const id = typeof idOrObj === 'string' ? idOrObj : idOrObj?.id;
+      if (!id) return;
+      const cur = Array.isArray(customPath) ? customPath : [];
+      const last = cur[cur.length - 1];
+      const lastId = typeof last === 'string' ? last : last?.id;
+      if (lastId === id) setPath(cur.slice(0, -1));
+      else setPath([...cur, id]); // store only ids
+    });
+    return () => clearMapPointSelect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customPath]);
+
+  // Live distance calculation (with debounce & latest-only guard)
+  const [customDistanceKm, setCustomDistanceKm] = useState(0);
+  const [distLoading, setDistLoading] = useState(false);
+  const [distError, setDistError] = useState('');
+  const distReqIdRef = useRef(0);
+  const lastSigRef = useRef('');
+
+  useEffect(() => {
+    // If path too short, reset quickly (no request)
+    if ((effectivePath?.length || 0) < 2) {
+      lastSigRef.current = buildDistanceSig(locations, effectivePath);
+      setCustomDistanceKm(0);
+      setDistLoading(false);
+      setDistError('');
+      return;
+    }
+
+    const sig = buildDistanceSig(locations, effectivePath);
+    if (sig === lastSigRef.current) return; // nothing meaningful changed
+    lastSigRef.current = sig;
+
+    const myId = ++distReqIdRef.current;
+    setDistError('');
+    setDistLoading(true);
+
+    const timer = setTimeout(async () => {
+      try {
+        const km = await computeCustomDistanceKm(locations, effectivePath);
+        if (distReqIdRef.current === myId) {
+          setCustomDistanceKm(Number((km || 0).toFixed(2)));
+          setDistLoading(false);
+        }
+      } catch (e) {
+        if (distReqIdRef.current === myId) {
+          setDistError('Distance calculation failed (is the backend up?).');
+          setDistLoading(false);
+        }
+        console.error('computeCustomDistanceKm error:', e);
+      }
+    }, 200); // debounce 200ms
+
+    return () => clearTimeout(timer);
+  }, [locations, effectivePath]);
+
+  // Path actions
+  const onUndo = () => {
+    if (!customPath?.length) return;
+    setPath(customPath.slice(0, -1));
+  };
+  const onClear = () => setPath([]);
+  const onReverse = () => {
+    if ((customPath?.length || 0) < 2) return;
+    setPath([...customPath].reverse());
+  };
+
+  // Save
+  const onSave = async () => {
+    setSaveError('');
+    setSaveOk('');
+    const pathForSave = effectivePath.map(x => (typeof x === 'string' ? x : x?.id)).filter(Boolean);
+    if (pathForSave.length < 2) {
+      setSaveError('Add at least two points to save a path.');
+      return;
+    }
+
+    setSaveLoading(true);
     try {
-      const supplies = locations.filter(l => (l.tpType || '').toLowerCase() === 'supply');
-      const demands  = locations.filter(l => (l.tpType || '').toLowerCase() === 'demand');
-      if (!supplies.length || !demands.length) throw new Error('Need at least one Supply and one Demand');
+      const resp = await fetch(`${apiBase}/api/storage/paths`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          group_id: groupId || 'demo-tp',
+          // storage service keys are shared; we tag module as 'tsp' here
+          module: 'tsp',
+          path: pathForSave,
+          distance: Number(customDistanceKm) || 0,
+          metadata: { module: 'tp', closeLoop: !!closeLoop }
+        })
+      });
 
-      const supplyLocs = supplies.map(l => ({ latitude: l.latitude, longitude: l.longitude, name: l.name }));
-      const demandLocs = demands.map(l => ({ latitude: l.latitude, longitude: l.longitude, name: l.name }));
-      const supply = supplies.map(l => Number(l.quantity || 0));
-      const demand = demands.map(l => Number(l.quantity || 0));
-      const res = await solveOsmTransport(
-        supplyLocs, demandLocs, supply, demand,
-        { place_name: 'Melbourne, Australia', network_type: 'drive' },
-        'vam+modi', 'length', null, true
-      );
-      setSolveResult(res);
+      const text = await resp.text();
+      let data;
+      try { data = JSON.parse(text); }
+      catch { throw new Error('Backend returned non-JSON. Check API base URL.'); }
+
+      if (!resp.ok || data?.success === false) {
+        throw new Error(data?.error || `Save failed (${resp.status})`);
+      }
+      setSaveOk('Saved!');
     } catch (e) {
-      setSolveError(e.message || 'Failed to solve');
+      console.error(e);
+      setSaveError(e?.message || 'Save failed');
     } finally {
-      setSolveLoading(false);
+      setSaveLoading(false);
     }
   };
 
+  // Auto-hide “Saved!”
+  useEffect(() => {
+    if (!saveOk) return;
+    const t = setTimeout(() => setSaveOk(''), 2500);
+    return () => clearTimeout(t);
+  }, [saveOk]);
+
+  // Keyboard helpers
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Backspace') onUndo();
+      else if (e.key === 'Escape') onClear();
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        onSave();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customPath, effectivePath, customDistanceKm, groupId, closeLoop]);
+
+  const labelFor = useMemo(() => createDisplayLabeller(locations), [locations]);
+
   return (
     <div className="custom-mode-container">
+      {/* Header totals */}
+      <div className="totals-row">
+        <span className="badge pill supply">Supply: {totals.sup}</span>
+        <span className="sep">|</span>
+        <span className="badge pill demand">Demand: {totals.dem}</span>
+        <span className="sep">|</span>
+        <span className={`status ${totals.balanced ? 'ok' : 'warn'}`}>
+          {totals.balanced ? 'Balanced' : 'Unbalanced'}
+        </span>
+      </div>
+
+      {/* Title + help */}
       <div className="mode-description">
-        <div className="mode-title-container" style={{ display:'flex', alignItems:'center', gap:8 }}>
+        <div className="mode-title-container">
           <h3>Custom Path</h3>
           <button className="mode-help-button" onClick={() => setShowHelp(true)} title="Help">?</button>
         </div>
-        <p>Select supply and demand points manually by clicking the map. Then solve with VAM+MODI.</p>
+        <p>Click markers to build a sequence. The orange dashed line updates. Distance uses calculation methods.</p>
       </div>
-
       {showHelp && <ModeHelpTooltip onClose={() => setShowHelp(false)} />}
 
-      {/* --- Pretty controls --- */}
+      {/* Controls */}
       <div className="tp-controls">
         <button
           type="button"
-          className={`btn toggle ${addPointType === 'supply' ? 'supply' : ''}`}
+          className={`btn toggle ${addPointType === 'supply' ? 'supply' : 'demand'}`}
           onClick={toggleAddPointType}
-          title="Toggle between adding Supply and Demand points"
+          title="Toggle Supply/Demand for Setup Points (map-add)"
         >
           Add: {addPointType === 'supply' ? 'Supply' : 'Demand'}
-          <span className="badge">{addPointType === 'supply' ? 'S' : 'D'}</span>
+          <span className="badge tiny">{addPointType === 'supply' ? 'S' : 'D'}</span>
         </button>
 
         <input
@@ -73,40 +255,64 @@ export default function CustomMode() {
           value={defaultQuantity}
           onChange={(e) => setDefaultQuantity(Number(e.target.value))}
           placeholder="Quantity"
-          title="Default quantity for newly added points"
+          title="Default quantity for newly added points in Setup"
         />
 
-        <button
-          type="button"
-          className="btn btn-success solve-btn"
-          onClick={handleSolveClick}
-          disabled={solveLoading || locations.length === 0}
-          title="Solve TP using real-road distances (OSM)"
-        >
-          {solveLoading ? 'Calculating…' : 'Calculate'}
-        </button>
+        <input
+          className="group-input"
+          type="text"
+          value={groupId}
+          onChange={(e) => setGroupId(e.target.value)}
+          placeholder="group id (e.g. demo-tp)"
+          title="Group ID for saving"
+        />
+
+        <label className="checkbox">
+          <input type="checkbox" checked={closeLoop} onChange={(e) => setCloseLoop(e.target.checked)} />
+          Close loop
+        </label>
       </div>
 
-      {solveError && <div className="error-message" style={{ marginTop: 8 }}>Solve Error: {solveError}</div>}
-
-      {solveResult && (
-        <div className="solve-result-card" style={{ marginTop: 12 }}>
-          <h4>Transportation Cost Result</h4>
-          <p><strong>Total Cost:</strong> {solveResult.total_cost}</p>
-          <p><strong>Method:</strong> {solveResult.method}</p>
-          <p><strong>Allocations matrix size:</strong> {solveResult.allocations?.length || 0} × {solveResult.allocations?.[0]?.length || 0}</p>
-          <details style={{ marginTop: 8 }}>
-            <summary>View allocations</summary>
-            <pre style={{ whiteSpace: 'pre-wrap' }}>{JSON.stringify(solveResult.allocations, null, 2)}</pre>
-          </details>
-          {Array.isArray(solveResult.routes) && solveResult.routes.length > 0 && (
-            <details style={{ marginTop: 8 }}>
-              <summary>View routes ({solveResult.routes.length})</summary>
-              <pre style={{ whiteSpace: 'pre-wrap' }}>{JSON.stringify(solveResult.routes, null, 2)}</pre>
-            </details>
+      {/* Path info + actions */}
+      <div className="custom-path-panel">
+        <div className="row">
+          <strong>Path sequence:</strong>{' '}
+          {effectivePath?.length ? (
+            <code>{effectivePath.map(labelFor).join(' → ')}</code>
+          ) : (
+            <em>click points on the map to start…</em>
           )}
         </div>
-      )}
+
+        <div className="row">
+          <strong>Distance:</strong>{' '}
+          {distLoading ? <span className="spinner inline" /> : distError ? distError : `${customDistanceKm} km`}
+        </div>
+
+        <div className="path-actions">
+          <button type="button" className="btn" onClick={onUndo} disabled={!customPath?.length}>
+            Undo last ⌫
+          </button>
+          <button type="button" className="btn" onClick={onClear} disabled={!customPath?.length}>
+            Clear ⎋
+          </button>
+          <button type="button" className="btn" onClick={onReverse} disabled={(customPath?.length || 0) < 2}>
+            Reverse
+          </button>
+          <button
+            type="button"
+            className="btn btn-success"
+            onClick={onSave}
+            disabled={saveLoading || (effectivePath?.length || 0) < 2}
+            title="Save to backend storage"
+          >
+            {saveLoading ? 'Saving…' : 'Save path'}
+          </button>
+        </div>
+
+        {saveError && <div className="error-message">Save Error: {saveError}</div>}
+        {saveOk && <div className="ok-message">Saved!</div>}
+      </div>
 
       {/* Points list */}
       <div className="location-points-card">
@@ -116,7 +322,11 @@ export default function CustomMode() {
           readOnly={false}
           showActions={true}
           allowDelete={true}
-          onLocationChange={(next) => { setLocations(next); setSolveResult(null); setSolveError(''); }}
+          onLocationChange={(next) => {
+            setLocations(next);
+            setSaveOk('');
+            setSaveError('');
+          }}
         />
       </div>
     </div>

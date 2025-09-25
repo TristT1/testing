@@ -3,19 +3,17 @@ import axios from 'axios';
 import { TSP_SAVE_CUSTOM_PATH } from '../../../../config';
 
 // Calculate distance between two points
-const haversineDistance = (lat1, lon1, lat2, lon2) => {
-  const R = 6371; // Earth's radius in kilometers
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
+const manhattanDistance = (lat1, lon1, lat2, lon2) => {
+  // Convert degree differences to approximate kilometers
+  const latDiff = Math.abs(lat2 - lat1);
+  const lonDiff = Math.abs(lon2 - lon1);
   
-  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
-    Math.sin(dLon/2) * Math.sin(dLon/2);
+  // Convert to kilometers using degree-to-km conversion
+  const latKm = latDiff * 111.0;
+  const lonKm = lonDiff * 111.0;
   
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  const d = R * c;
-  
-  return d;
+  // Manhattan distance in kilometers
+  return latKm + lonKm;
 };
 
 // Calculate total path distance
@@ -29,7 +27,7 @@ export const calculatePathDistance = (path, locations) => {
     const nextLocation = locations.find(loc => loc.id === path[i + 1]);
     
     if (currentLocation && nextLocation) {
-      totalDistance += haversineDistance(
+      totalDistance += manhattanDistance(
         currentLocation.latitude, currentLocation.longitude,
         nextLocation.latitude, nextLocation.longitude
       );

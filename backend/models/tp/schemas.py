@@ -44,45 +44,27 @@ class TransportSolveRes(BaseModel):
     lp_optimal_allocations: Optional[List[List[float]]] = None
     notes: Optional[List[str]] = None
 
-# OSM-related data models
+# Distance calculation data models
 class LocationData(BaseModel):
     latitude: float = Field(..., ge=-90, le=90, description="Latitude")
     longitude: float = Field(..., ge=-180, le=180, description="Longitude") 
-    name: Optional[str] = Field(None, description="Location name")
+    name: str = Field(..., description="Location name", min_length=1)
 
-class OSMNetworkRequest(BaseModel):
-    place_name: Optional[str] = Field(None, description="Place name (e.g., 'Melbourne, Australia')")
-    bbox: Optional[Tuple[float, float, float, float]] = Field(None, description="Bounding box (north, south, east, west)")
-    network_type: str = Field("drive", description="Network type (drive, walk, bike, all)")
-    
-    @model_validator(mode="after")
-    def check_place_or_bbox(self) -> "OSMNetworkRequest":
-        if not self.place_name and not self.bbox:
-            raise ValueError("Must provide either place_name or bbox")
-        if self.place_name and self.bbox:
-            raise ValueError("Can only provide either place_name or bbox, not both")
-        return self
-
-class OSMDistanceMatrixRequest(BaseModel):
+class DistanceMatrixRequest(BaseModel):
     locations: List[LocationData] = Field(..., min_length=2, description="List of location points")
-    network_config: OSMNetworkRequest = Field(..., description="Network configuration")
-    weight: str = Field("length", description="Weight type (length, travel_time)")
 
-class OSMDistanceMatrixResponse(BaseModel):
+class DistanceMatrixResponse(BaseModel):
     distance_matrix: List[List[float]] = Field(..., description="Distance matrix")
     locations: List[LocationData] = Field(..., description="Input location points")
-    network_info: dict = Field(..., description="Network information")
     unit: str = Field("meters", description="Distance unit")
 
-class OSMTransportRequest(BaseModel):
-    """Transportation problem solving request based on OSM real road network"""
+class TransportRequest(BaseModel):
+    """Transportation problem solving request"""
     supply_locations: List[LocationData] = Field(..., description="Supply point locations")
     demand_locations: List[LocationData] = Field(..., description="Demand point locations")
     supply: List[float] = Field(..., description="Supply quantities")
     demand: List[float] = Field(..., description="Demand quantities")
-    network_config: OSMNetworkRequest = Field(..., description="Network configuration")
     method: MethodLiteral = Field("vam", description="Solution method")
-    weight: str = Field("length", description="Weight type (length, travel_time)")
     log: bool = Field(True, description="Whether to log steps")
     forbidden: Optional[List[Tuple[int, int]]] = Field(None, description="Forbidden paths")
 
@@ -96,15 +78,14 @@ class RouteInfo(BaseModel):
     distance: float = Field(..., description="Distance")
     path_coordinates: List[List[float]] = Field(default_factory=list, description="Path coordinate points [[lat,lng],...]")
 
-class OSMTransportResponse(BaseModel):
-    """Transportation problem solving response based on OSM real road network"""
+class TransportResponse(BaseModel):
+    """Transportation problem solving response"""
     method: MethodLiteral
     allocations: List[List[float]]
     total_cost: float
     distance_matrix: List[List[float]]
     supply_locations: List[LocationData] 
     demand_locations: List[LocationData]
-    network_info: dict
     routes: List[RouteInfo] = Field(default_factory=list, description="Specific transportation routes")
     steps: Optional[list] = None
     lp_optimal_cost: Optional[float] = None

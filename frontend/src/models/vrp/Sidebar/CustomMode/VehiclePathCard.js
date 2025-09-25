@@ -1,5 +1,5 @@
 import React from 'react';
-import { haversineDistance, formatDistance } from '../../Map/utils';
+import { manhattanDistance, formatDistance } from '../../Map/utils';
 
 const VehiclePathCard = ({ 
   vehicle, 
@@ -31,7 +31,7 @@ const VehiclePathCard = ({
       const next = vehicle.path[i + 1];
       
       if (current && next) {
-        totalDistance += haversineDistance(
+        totalDistance += manhattanDistance(
           current.latitude, 
           current.longitude, 
           next.latitude, 

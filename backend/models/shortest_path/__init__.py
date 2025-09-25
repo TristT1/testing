@@ -1,24 +1,26 @@
 """
 Shortest Path Module
-Provides independent shortest path algorithms and services.
-This module offers comprehensive shortest path solutions separate from the laboratory module.
+Provides shortest path algorithm implementations and API endpoints.
+
+Features:
+- Dijkstra's algorithm implementation
+- Graph visualization support
+- Step-by-step algorithm execution
+- Performance analysis
+- Educational demonstrations
 """
 
 from .router import router
 from .shortest_path_service import ShortestPathService
-from .shortest_path import Node, Edge, ShortestPathRequest, PathResult, GraphData
-from .response import ShortestPathResponse, AlgorithmsResponse, PathCalculationResponse
+from .shortest_path import Node, Edge, ShortestPathRequest, PathResult
+from .response import ShortestPathResponse
 
 __all__ = [
     'router',
     'ShortestPathService',
     'Node',
-    'Edge', 
+    'Edge',
     'ShortestPathRequest',
     'PathResult',
-    'GraphData',
-    'ShortestPathResponse',
-    'AlgorithmsResponse',
-    'PathCalculationResponse'
+    'ShortestPathResponse'
 ]
-

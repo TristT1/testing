@@ -1,3 +1,5 @@
+import { mapDebug } from '../utils/debug';
+
 // Calculate midpoint between two points
 export const calculateMidpoint = (point1, point2) => {
   return [
@@ -19,19 +21,11 @@ export const toRad = (x) => {
   return x * Math.PI / 180;
 };
 
-// Calculate spherical distance between two points (Haversine formula)
-export const haversineDistance = (lat1, lon1, lat2, lon2) => {
-  const R = 6371; // Earth radius in kilometers
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a = 
-    Math.sin(dLat/2) * Math.sin(dLat/2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * 
-    Math.sin(dLon/2) * Math.sin(dLon/2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  const d = R * c;
-  
-  return d;
+// Calculate Manhattan distance between two points
+export const manhattanDistance = (lat1, lon1, lat2, lon2) => {
+  const latDiff = Math.abs(lat2 - lat1) * 111;
+  const lngDiff = Math.abs(lon2 - lon1) * 111;
+  return latDiff + lngDiff;
 };
 
 // Calculate total distance of entire path
@@ -47,7 +41,7 @@ export const calculatePathDistance = (path, locations) => {
     const next = locations.find(loc => loc.id === path[i + 1]);
     
     if (current && next) {
-      totalDistance += haversineDistance(
+      totalDistance += manhattanDistance(
         current.latitude, 
         current.longitude, 
         next.latitude, 

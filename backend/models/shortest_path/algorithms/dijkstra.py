@@ -1,4 +1,7 @@
-# Dijkstra's shortest path algorithm implementation
+"""
+Dijkstra's Algorithm Implementation
+Backend implementation of Dijkstra's shortest path algorithm.
+"""
 
 import heapq
 import time
@@ -13,6 +16,17 @@ def dijkstra_shortest_path(
 ) -> Tuple[Dict[int, float], Dict[int, Optional[int]], List[Dict[str, Any]]]:
     """
     Calculate the shortest path from start to end using Dijkstra's algorithm.
+    
+    Args:
+        graph: Graph represented as an adjacency list, format: {node_id: [(neighbor_id, weight), ...]}
+        start: Starting node ID
+        end: Target node ID
+        nodes_ids: List of all node IDs
+        
+    Returns:
+        distances: Dictionary mapping each node to its shortest distance from start
+        previous: Dictionary mapping each node to its predecessor in the shortest path
+        steps: List of dictionaries containing step-by-step calculation information
     """
     # Initialize distances and previous nodes
     distances = {node_id: float("inf") for node_id in nodes_ids}
@@ -85,6 +99,14 @@ def reconstruct_path(
 ) -> List[int]:
     """
     Reconstruct the shortest path from start to end using the previous dictionary.
+    
+    Args:
+        previous: Dictionary mapping each node to its predecessor
+        start: Starting node ID
+        end: Target node ID
+        
+    Returns:
+        List of node IDs representing the shortest path from start to end
     """
     path = []
     current = end
@@ -111,6 +133,15 @@ def execute_dijkstra(
 ) -> Dict[str, Any]:
     """
     Execute Dijkstra's algorithm with timing and result formatting.
+    
+    Args:
+        nodes: List of node dictionaries
+        edges: List of edge dictionaries
+        start: Starting node ID
+        end: Target node ID
+        
+    Returns:
+        Dictionary containing algorithm results and metadata
     """
     start_time = time.time()
     
@@ -150,4 +181,3 @@ def execute_dijkstra(
         "steps": steps,
         "success": len(path) > 0
     }
-

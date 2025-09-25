@@ -2,130 +2,158 @@ import React, { useState, useRef } from 'react';
 import LocationList from '../../LocationList';
 import ModeHelpTooltip from './components/ModeHelpTooltip';
 import SetupActions from './components/SetupActions';
+
 import { importLocationsFromCsv } from '../../../Services/DataServices/DataIOService';
-import { TP_OSM_SOLVE_API } from '../../../../../config';
 import { isSetupMode } from '../../../Services';
 import { useTp } from '../../../context/TpContext';
-import { debug, debugError } from '../../../../../utils/debug';
+import { solveTransport } from '../../../Services/PathServices/ApiService';
+
 import '../../styles/modes/setupMode.css';
 
 export default function SetupMode() {
-  const { 
-    locations,
-    setLocations,
-    setStartId,
-    setPath,
-    currentModeRef
+  const {
+    locations, setLocations,
+    setStartId, setPath, currentModeRef,
+
+    addPointType, toggleAddPointType,
+    defaultQuantity, setDefaultQuantity,
   } = useTp();
-  
-  const [importError, setImportError] = useState('');
-  const fileInputRef = useRef(null);
+
   const [showHelp, setShowHelp] = useState(false);
+  const toggleHelp = (e) => { e.preventDefault(); setShowHelp(v => !v); };
+
+  // Tabs: 'map' | 'manual' | 'load'
+  const [activeTab, setActiveTab] = useState('map');
+
+  // Solve states
   const [solveLoading, setSolveLoading] = useState(false);
   const [solveError, setSolveError] = useState('');
   const [solveResult, setSolveResult] = useState(null);
-  
-  const SOLVE_TIMEOUT = 120000; // 2 mins, osm is slow
 
+  // CSV upload states
+  const [importError, setImportError] = useState('');
+  const [importWarnings, setImportWarnings] = useState(null);
+  const fileInputRef = useRef(null);
 
-  const toggleHelp = (e) => {
-    e.preventDefault();
-    setShowHelp(!showHelp);
-  };
+  // Quick Paste states
+  const [quickText, setQuickText] = useState('');
+  const [quickError, setQuickError] = useState('');
+  const [quickLoading, setQuickLoading] = useState(false);
 
+  // --- CSV Upload ---
   const handleImportClick = () => {
     setImportError('');
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
+    fileInputRef.current?.click();
   };
 
   const handleFileChange = async (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (!file) return;
-
+    setImportError('');
+    setImportWarnings(null);
+    
     try {
-      const importedLocations = await importLocationsFromCsv(file);
-      debug('SETUP', 'Imported locations', importedLocations.length);
-      setLocations(importedLocations);
+      const result = await importLocationsFromCsv(file);
+      
+      // Handle new return format with validation information
+      if (result.locations) {
+        setLocations(result.locations);
+        
+        // Show validation warnings if any entries were skipped
+        if (result.skippedEntries && result.skippedEntries.length > 0) {
+          setImportWarnings({
+            skipped: result.skippedEntries,
+            total: result.totalProcessed,
+            successful: result.successfullyImported
+          });
+        }
+      } else {
+        // Handle legacy return format (just array)
+        setLocations(result);
+      }
+      
       setStartId('');
       setSolveResult(null);
       setSolveError('');
       e.target.value = '';
     } catch (error) {
-      debugError('SETUP', 'Import failed', error);
-      setImportError(error.message || 'Failed to import locations');
+      console.error('Failed to import location points:', error);
+      setImportError(error.message || 'Failed to import location points');
       e.target.value = '';
     }
   };
 
+  // --- Quick Paste (CSV text → import) ---
+  const handleQuickImport = async () => {
+    setQuickError('');
+    if (!quickText.trim()) {
+      setQuickError('Please paste CSV text first.');
+      return;
+    }
+    setQuickLoading(true);
+    try {
+      const lines = quickText
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean)
+        .filter(l => /^(\d+|number)\s*,/i.test(l)); // keep header/rows
+
+      if (!lines.length) throw new Error('No CSV rows detected');
+
+      const hasHeader = /^number\s*,\s*type\s*,\s*quantity\s*,\s*address\s*,\s*latitude\s*,\s*longitude/i.test(lines[0]);
+      const csvText = hasHeader
+        ? lines.join('\n')
+        : `Number,Type,Quantity,Address,Latitude,Longitude\n${lines.join('\n')}`;
+
+      const file = new File([csvText], 'pasted.csv', { type: 'text/csv' });
+      const imported = await importLocationsFromCsv(file);
+
+      setLocations(imported);
+      setStartId('');
+      setSolveResult(null);
+      setSolveError('');
+    } catch (err) {
+      setQuickError(err?.message || 'Failed to import pasted CSV');
+    } finally {
+      setQuickLoading(false);
+    }
+  };
+
+  // --- Solve TP ---
   const handleSolveClick = async () => {
     setSolveError('');
     setSolveResult(null);
     setSolveLoading(true);
-
     try {
       const supplies = locations.filter(l => (l.tpType || '').toLowerCase() === 'supply');
       const demands  = locations.filter(l => (l.tpType || '').toLowerCase() === 'demand');
-
-      if (supplies.length === 0 || demands.length === 0) {
+      if (!supplies.length || !demands.length) {
         throw new Error('Need at least one Supply and one Demand location');
       }
 
-      const reqBody = {
-        supply_locations: supplies.map(l => ({
-          latitude: l.latitude,
-          longitude: l.longitude,
-          name: l.name
-        })),
-        demand_locations: demands.map(l => ({
-          latitude: l.latitude,
-          longitude: l.longitude,
-          name: l.name
-        })),
-        supply: supplies.map(l => Number(l.quantity || 0)),
-        demand: demands.map(l => Number(l.quantity || 0)),
-        network_config: {
-          bbox: [-37.8100, -37.8290, 144.9800, 144.9500], // just hardcoded melbourne for now
-          network_type: "drive"
-        },
-        method: "vam+modi",
-        weight: "length",
-        log: true
-      };
+      const supplyLocs = supplies.map(l => ({ latitude: l.latitude, longitude: l.longitude, name: l.name }));
+      const demandLocs = demands.map(l => ({ latitude: l.latitude, longitude: l.longitude, name: l.name }));
+      const supply = supplies.map(l => Number(l.quantity || 0));
+      const demand = demands.map(l => Number(l.quantity || 0));
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), SOLVE_TIMEOUT);
+      const data = await solveTransport(
+        supplyLocs,
+        demandLocs,
+        supply,
+        demand,
+        'vam+modi',
+        null,
+        true
+      );
 
-      const res = await fetch(TP_OSM_SOLVE_API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(reqBody),
-        signal: controller.signal
-      }).finally(() => clearTimeout(timeoutId));
-
-      const contentType = res.headers.get('content-type') || '';
-      if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text || `Request failed with status ${res.status}`);
-      }
-      if (!contentType.includes('application/json')) {
-        const text = await res.text();
-        throw new Error(`Unexpected response (non-JSON). Details: ${text.slice(0, 300)}`);
-      }
-
-      const data = await res.json();
       setSolveResult(data);
-      debug('SETUP', 'Solve completed', data.total_cost);
+      console.log('✅ TP Solve Result:', data);
     } catch (err) {
-      debugError('SETUP', 'Solve failed', err);
-      let msg = 'Solve failed';
-      if (err?.name === 'AbortError') {
-        msg = 'Request timed out. Please try again.';
-      } else if (err?.message) {
-        msg = err.message;
-      }
+      const msg = err?.name === 'AbortError'
+        ? 'Timed out. Try a smaller bbox or check backend logs.'
+        : (err?.message || 'Failed to solve');
       setSolveError(msg);
+      console.error('Solve failed:', err);
     } finally {
       setSolveLoading(false);
     }
@@ -135,65 +163,219 @@ export default function SetupMode() {
     <>
       <div className="mode-description">
         <div className="mode-title-container">
-          <h3>Setup Points</h3>
-          <button 
-            className="mode-help-button"
-            onClick={toggleHelp}
-            title="Help for Setup Points mode"
-          >
-            ?
-          </button>
+          <h3>Set Path Points</h3>
+          <button className="mode-help-button" onClick={toggleHelp} title="Help">?</button>
         </div>
-        <p>Upload a CSV file with Transportation Problem data (format: Number,Type,Quantity,Address,Latitude,Longitude).</p>
+        <p>Please add the location points to visit and set the starting point.</p>
       </div>
-      
+
       {showHelp && <ModeHelpTooltip onClose={() => setShowHelp(false)} />}
 
-      {/* CSV Upload + Solve */}
-      <div className="csv-upload-section">
-        <div className="upload-instructions">
-          <h4>CSV File Format</h4>
-          <code>Number,Type,Quantity,Address,Latitude,Longitude</code>
-          <p>Example:</p>
-          <pre>
-            1,Supply,200,500 Loring St,-37.833,144.915{'\n'}
-            2,Demand,50,100 Collins St,-37.815,144.966{'\n'}
-            3,Demand,60,200 Bourke St,-37.816,144.963
-          </pre>
-        </div>
-        
-        <div className="upload-buttons">
-          <button type="button" className="csv-upload-btn" onClick={handleImportClick}>
-            Upload CSV File
-          </button>
-          
-          <a href="/tp-example.csv" download="tp-example.csv" className="download-example-btn">
-            Download Example CSV
-          </a>
+      {/* Row: Map Point Marking + Manual Input */}
+      <div className="submode-row">
+        <button
+          type="button"
+          className={`submode-btn ${activeTab === 'map' ? 'active' : ''}`}
+          onClick={() => setActiveTab('map')}
+          aria-pressed={activeTab === 'map'}
+        >
+          <span className="label">Map Point Marking</span>
+        </button>
 
-          <button
-            type="button"
-            className="csv-upload-btn"
-            onClick={handleSolveClick}
-            disabled={solveLoading || locations.length === 0}
-            style={{ marginLeft: '0.5rem' }}
-            title="Solve TP using real-road distances (OSM)"
-          >
-            {solveLoading ? 'Calculating…' : 'Calculate'}
-          </button>
-        </div>
-        
-        <input
-          type="file"
-          ref={fileInputRef}
-          style={{ display: 'none' }}
-          accept=".csv,text/csv"
-          onChange={handleFileChange}
-        />
+        <button
+          type="button"
+          className={`submode-btn ${activeTab === 'manual' ? 'active' : ''}`}
+          onClick={() => setActiveTab('manual')}
+          aria-pressed={activeTab === 'manual'}
+        >
+          <span className="label">Manual Input</span>
+        </button>
       </div>
 
-      {importError && <div className="error-message">Import Error: {importError}</div>}
-      {solveError && <div className="error-message" style={{ marginTop: '0.5rem' }}>Solve Error: {solveError}</div>}
+      {/* Full-width green: Load Points */}
+      <button
+        type="button"
+        className={`submode-btn accent-green wide ${activeTab === 'load' ? 'active' : ''}`}
+        onClick={() => setActiveTab('load')}
+        aria-pressed={activeTab === 'load'}
+      >
+        <span className="label">Load Points</span>
+      </button>
+
+      {/* Shared content area under the triggers */}
+      <div className="submode-content">
+        {activeTab === 'map' && (
+          <div className="tp-controls">
+            <button
+              type="button"
+              className={`btn toggle ${addPointType === 'supply' ? 'supply' : ''}`}
+              onClick={toggleAddPointType}
+              title="Toggle between adding Supply and Demand points"
+            >
+              Add: {addPointType === 'supply' ? 'Supply' : 'Demand'}
+              <span className="badge">{addPointType === 'supply' ? 'S' : 'D'}</span>
+            </button>
+
+            <input
+              className="qty-input"
+              type="number"
+              min={0}
+              step={1}
+              value={defaultQuantity}
+              onChange={(e) => setDefaultQuantity(Number(e.target.value))}
+              placeholder="Quantity"
+              title="Default quantity for newly added points"
+              style={{ maxWidth: 140 }}
+            />
+            <span style={{ fontSize: 12, color: '#6b7280' }}>
+              Tip: Click on the map to add the selected type with this default quantity.
+            </span>
+          </div>
+        )}
+
+        {activeTab === 'manual' && (
+          <div className="quick-paste-section">
+            <h4 style={{ marginBottom: '0.5rem' }}>Paste CSV rows</h4>
+            <textarea
+              rows={6}
+              value={quickText}
+              onChange={(e) => setQuickText(e.target.value)}
+              placeholder={
+`Paste rows like these (one per line):
+1,Supply,200,500 Loring St,-37.833,144.915
+2,Demand,50,100 Collins St,-37.815,144.966`
+              }
+              style={{
+                width: '100%',
+                resize: 'vertical',
+                padding: '0.5rem',
+                borderRadius: 6,
+                border: '1px solid #ced4da',
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace'
+              }}
+            />
+            <div className="upload-buttons" style={{ marginTop: 8 }}>
+              <button
+                type="button"
+                className="csv-upload-btn"
+                onClick={handleQuickImport}
+                disabled={quickLoading || !quickText.trim()}
+                title="Import from pasted CSV text"
+              >
+                {quickLoading ? 'Adding…' : 'Add from Text'}
+              </button>
+              <button
+                type="button"
+                className="download-example-btn"
+                onClick={() => setQuickText('')}
+              >
+                Clear
+              </button>
+            </div>
+            {quickError && <div className="error-message" style={{ marginTop: 8 }}>Paste Error: {quickError}</div>}
+          </div>
+        )}
+
+        {activeTab === 'load' && (
+          <div className="csv-upload-section">
+            <div className="upload-instructions">
+              <h4>CSV File Format</h4>
+              <code>Number,Type,Quantity,Address,Latitude,Longitude</code>
+              <p>Example:</p>
+              <pre>
+{`1,Supply,200,500 Loring St,-37.833,144.915
+2,Demand,50,100 Collins St,-37.815,144.966
+3,Demand,60,200 Bourke St,-37.816,144.963`}
+              </pre>
+            </div>
+
+            <div className="upload-buttons">
+              <button type="button" className="csv-upload-btn" onClick={handleImportClick}>
+                Upload CSV File
+              </button>
+              <a href="/tp-example.csv" download="tp-example.csv" className="download-example-btn">
+                Download Example CSV
+              </a>
+            </div>
+
+            {/* Hidden file input */}
+            <input
+              type="file"
+              ref={fileInputRef}
+              style={{ display: 'none' }}
+              accept=".csv,text/csv"
+              onChange={handleFileChange}
+            />
+
+            {importError && <div className="error-message" style={{ marginTop: 8 }}>Import Error: {importError}</div>}
+            
+            {/* Validation warnings for skipped entries */}
+            {importWarnings && (
+              <div style={{
+                marginTop: '10px', 
+                padding: '12px', 
+                backgroundColor: '#fff3cd', 
+                border: '1px solid #ffeaa7', 
+                borderRadius: '5px'
+              }}>
+                <h6 style={{color: '#856404', margin: '0 0 8px 0'}}>
+                  ⚠️ Import Warnings: {importWarnings.skipped.length} entries skipped
+                </h6>
+                <div style={{fontSize: '0.9em', marginBottom: '8px'}}>
+                  Successfully imported: <strong>{importWarnings.successful}</strong> out of <strong>{importWarnings.total}</strong> entries
+                </div>
+                
+                <details style={{fontSize: '0.85em'}}>
+                  <summary style={{cursor: 'pointer', fontWeight: 'bold', color: '#856404'}}>
+                    View skipped entries ({importWarnings.skipped.length})
+                  </summary>
+                  <div style={{marginTop: '8px', maxHeight: '200px', overflowY: 'auto'}}>
+                    {importWarnings.skipped.map((entry, idx) => (
+                      <div key={idx} style={{
+                        marginBottom: '6px', 
+                        padding: '6px', 
+                        backgroundColor: 'rgba(255,255,255,0.7)', 
+                        borderRadius: '3px',
+                        border: '1px solid #ffdddd'
+                      }}>
+                        <div style={{fontWeight: 'bold', color: '#d32f2f'}}>
+                          Line {entry.lineNumber}: {entry.number} ({entry.type})
+                        </div>
+                        <div style={{color: '#666', fontSize: '0.9em'}}>
+                          Error: {entry.error}
+                        </div>
+                        <div style={{color: '#999', fontSize: '0.8em', fontFamily: 'monospace'}}>
+                          Raw: {entry.rawLine}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+                
+                <div style={{marginTop: '8px', fontSize: '0.8em', color: '#666'}}>
+                  <strong>Quantity Requirements:</strong> Must be positive whole numbers (integers).
+                  <br />
+                  <strong>Valid Examples:</strong> ✅ 10, 50, 100 | <strong>Invalid:</strong> ❌ -5, 0, 10.5, abc
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Solve */}
+      <div className="tp-controls" style={{ marginTop: '0.75rem' }}>
+        <button
+          type="button"
+          className="btn btn-success solve-btn"
+          onClick={handleSolveClick}
+          disabled={solveLoading || locations.length === 0}
+          title="Solve TP using distance calculations"
+        >
+          {solveLoading ? 'Calculating…' : 'Calculate'}
+        </button>
+        {solveError && <div className="error-message" style={{ marginTop: 8 }}>Solve Error: {solveError}</div>}
+      </div>
 
       {solveResult && (
         <div className="solve-result-card" style={{ marginTop: '0.75rem' }}>
@@ -201,14 +383,10 @@ export default function SetupMode() {
           <p><strong>Total Cost:</strong> {solveResult.total_cost}</p>
           <p><strong>Method:</strong> {solveResult.method}</p>
           <p><strong>Allocations matrix size:</strong> {solveResult.allocations?.length || 0} × {solveResult.allocations?.[0]?.length || 0}</p>
-
-          {/* Show a compact allocations preview */}
           <details style={{ marginTop: '0.5rem' }}>
             <summary>View allocations</summary>
             <pre style={{ whiteSpace: 'pre-wrap' }}>{JSON.stringify(solveResult.allocations, null, 2)}</pre>
           </details>
-
-          {/* Show routes if backend provided them */}
           {Array.isArray(solveResult.routes) && solveResult.routes.length > 0 && (
             <details style={{ marginTop: '0.5rem' }}>
               <summary>View routes ({solveResult.routes.length})</summary>
@@ -218,8 +396,8 @@ export default function SetupMode() {
         </div>
       )}
 
-      {/* Manage points */}
-      <LocationList 
+      {/* Points list */}
+      <LocationList
         locations={locations}
         mode="Setup Points"
         readOnly={false}
@@ -227,14 +405,13 @@ export default function SetupMode() {
         allowDelete={true}
         onLocationChange={(next) => {
           setLocations(next);
-          // clear stale results on edits
           setSolveResult(null);
           setSolveError('');
         }}
       />
-      
+
       {/* Reset */}
-      <SetupActions 
+      <SetupActions
         locations={locations}
         setLocations={(next) => {
           setLocations(next);

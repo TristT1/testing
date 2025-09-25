@@ -18,23 +18,21 @@ class VrpAlgorithm(ABC):
         pass
 
 def calculate_distance(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
-    """Calculate distance between two points using Haversine formula"""
-    # Convert to radians
-    lat1_rad = np.radians(lat1)
-    lng1_rad = np.radians(lng1)
-    lat2_rad = np.radians(lat2)
-    lng2_rad = np.radians(lng2)
+    """Calculate Manhattan distance between two points"""
+    # Convert degree differences to approximate kilometers
+    # 1 degree latitude ≈ 111 km
+    # 1 degree longitude ≈ 111 km (at equator, varies by latitude but we simplify)
+    lat_diff = abs(lat2 - lat1)
+    lng_diff = abs(lng2 - lng1)
     
-    # Calculate differences
-    dlat = lat2_rad - lat1_rad
-    dlng = lng2_rad - lng1_rad
+    # Convert to kilometers using degree-to-km conversion
+    lat_km = lat_diff * 111.0
+    lng_km = lng_diff * 111.0
     
-    # Haversine formula
-    a = np.sin(dlat/2)**2 + np.cos(lat1_rad) * np.cos(lat2_rad) * np.sin(dlng/2)**2
-    c = 2 * np.arcsin(np.sqrt(a))
-    r = 6371  # Earth radius in kilometers
+    # Manhattan distance in kilometers
+    manhattan_distance = lat_km + lng_km
     
-    return c * r
+    return manhattan_distance
 
 def create_geojson_path(locations: List[Location], path_ids: Union[List[str], List[List[str]]]) -> Dict:
     """Create GeoJSON from path IDs - handles single or multi-vehicle paths"""
