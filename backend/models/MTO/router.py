@@ -1,9 +1,12 @@
-"""
-MTO Router
-Main router that combines all MTO (Multi-modal Transport Optimization) related endpoints.
-"""
+# backend/models/MTO/router.py
+from fastapi import APIRouter
 
-from .routers import router
+# NOTE: your file defines `mto_router`, not `router`
+from .routers.mto_router import mto_router
+from .routers.mto_multimode_router import router as mto_multimode_router
 
-# Export MTO router
-__all__ = ['router'] 
+router = APIRouter()
+router.include_router(mto_router, prefix="")              # existing MTO endpoints (/mto/solve, etc.)
+router.include_router(mto_multimode_router, prefix="")    # new /mto/solve-mm endpoint
+
+__all__ = ["router"]
